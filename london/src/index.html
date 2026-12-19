@@ -1,0 +1,28 @@
+<!doctype html><html lang="en-GB"><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta charset="utf-8"><meta name="theme-color" content="#0c1114"><meta name="artifact:frame" content="16:10"><title>GTS7 London · Day One</title><style>/*CSS*/</style></head>
+<body data-mode="load">
+<canvas id="screen" tabindex="0" aria-label="3D street scene. Walk with W A S D. Drag to look. Press V to change camera and M for map."></canvas>
+<div id="loading"><div><span class="label">GTS7 &nbsp; / &nbsp; LONDON</span><strong>DAY ONE<span class="lime">.</span></strong><div class="meter"><div id="bar"></div></div><span class="label" id="progress">Starting</span></div></div>
+<main id="home" hidden>
+<div class="titleblock"><div class="eyebrow">A CITY IN THE MAKING</div><div class="wordmark" aria-label="GTS7 London"><span>GTS<span class="lime">7</span></span><strong>LONDON</strong></div>
+<div class="tagline"><span class="dot"></span> DAY ONE &nbsp; / &nbsp; WESTMINSTER</div>
+<div class="startrow"><button id="enter" class="primary">Walk London <i>↗</i></button><button id="tripsBtn" class="frost">Four new walks</button><button id="chapters" class="frost">Chapters</button></div></div>
+<div id="secondary"><button id="filmsBtn">Build diary <span id="count"></span></button><button id="promptBtn">The prompt</button><button id="aboutBtn" title="Controls, map sources and settings" aria-label="Controls and sources">ⓘ</button></div>
+</main>
+<section id="hud" hidden>
+<div id="brand" class="brand">GTS<span class="lime">7</span> <em>LONDON</em></div>
+<div class="topright"><button id="light" class="glass" title="Change light and weather · T"><span id="weatherIcon">◒</span><span id="time">18:42</span></button><button id="audio" class="glass" title="Toggle sound · N" aria-label="Toggle sound">♫</button><button id="snap" class="glass" title="Photo mode · P" aria-label="Photo mode"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></button><button id="menuBtn" class="glass" title="Menu · Esc" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
+<button id="mapBtn" title="Locations · M"><canvas id="radar" width="360" height="360"></canvas><div><span id="district">Westminster Bridge</span><span class="label" id="subdistrict">SW1 &nbsp; / &nbsp; MAP [M]</span></div></button>
+<div id="route" hidden><span id="mission"></span><strong id="target"></strong><span id="direction"></span></div>
+<div id="notify" hidden></div>
+<button id="shopping" hidden aria-label="Christmas list and Oxford Street map"><span id="listCount"></span><strong id="gift"></strong></button>
+<button class="glass" id="field" hidden></button>
+<div id="bearing" hidden><svg viewBox="0 0 40 40"><path d="M20 3 36 35l-16-8-16 8Z"/></svg></div>
+<div class="hints" id="hints"><span><kbd>WASD</kbd> Move</span><span><kbd>Shift</kbd> Run</span><span><kbd>Drag</kbd> Look</span><span><kbd>V</kbd> View</span></div>
+<button class="glass" id="interact" hidden><kbd>E</kbd><span></span></button>
+<div id="thumb"><i></i></div><div id="touchButtons"><button class="glass" id="camPad">View</button><button class="glass" id="fastPad">Run</button></div>
+</section>
+<section id="cameraHUD" hidden><div class="frame"><div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div><span id="camInfo"></span><span id="focusHint"></span></div><button id="flip" class="glass" title="Switch cameras · V">Selfie</button><div class="shutter"><button id="exitCamera" class="glass">Back</button><button id="capture" title="Save this photograph" aria-label="Save this photograph"></button><button id="zoom" class="glass">1×</button></div></section>
+<section id="modal" hidden><article><header><button id="homeBtn" class="brand" title="Title screen">GTS<span class="lime">7</span> <em>LONDON</em></button><button id="close" aria-label="Return to game">✕</button></header><nav id="tabs"><button data-tab="world">Chapters</button><button data-tab="map">Locations</button><button data-tab="films">Build diary</button><button data-tab="prompt">Prompt</button><button data-tab="help">Settings</button></nav><div id="page"></div></article></section>
+<small id="attribution">© OpenStreetMap contributors</small>
+<script>window.fail=e=>{console.error(e);const m=document.getElementById('loading');m.hidden=false;const p=document.getElementById('progress');p.textContent='Could not load the city. '+(e.message||e)+' · Please enable hardware acceleration and open in Chrome.'};/*DATA*/</script><script>/*APP*/</script>
+</body></html>

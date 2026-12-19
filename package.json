@@ -1,0 +1,19 @@
+{
+  "name": "gts7-london",
+  "version": "1.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node london/tools/build.mjs --release",
+    "preview": "node london/tools/build.mjs",
+    "test": "npm run preview && node london/tools/route.mjs && node london/tools/test-walks.mjs && node london/tools/test-travel.mjs desktop",
+    "test:release": "npm run build && node london/tools/test-browser.mjs && node london/tools/test-travel.mjs --release"
+  },
+  "dependencies": {
+    "three": "0.169.0",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.64.1"
+  }
+}

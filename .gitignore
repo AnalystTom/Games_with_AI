@@ -1,0 +1,10 @@
+node_modules/
+london/build/
+london/work/
+london/checks/
+*.log
+.DS_Store
+.env
+.env.*
+__pycache__/
+*.py[cod]

@@ -1,0 +1,6 @@
+/GTS7.html binary linguist-generated=true
+*.woff2 binary
+*.bin binary
+*.webp binary
+# Preserve the distributed font licence line endings on all platforms.
+london/assets/*.txt -text whitespace=cr-at-eol
