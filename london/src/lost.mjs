@@ -65,7 +65,7 @@ export function buildLost(scene,ctx) {
   ];
   const path=Array.from({length:81},(_,i)=>[.24*Math.sin(i*.652),160-i*4]);
   shopkeepers(work);
-  const lighting=bake(work,M),wherry=buildWherry(work);
+  const lighting=bake(work,M),wherry=buildWherry(work,ctx);
   const update=({time=0,night=0,wet,passage})=>{
     wherry(passage);
     const n=Math.min(1,Math.max(night,0));

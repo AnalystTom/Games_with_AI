@@ -1,11 +1,13 @@
 import * as T from 'three';
+import {atmosphere,shafts} from './scattering.mjs';
 const quadVS=`varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 const filmFS=`
 varying vec2 st;
 uniform sampler2D image,depths;
-uniform float time,shower,day,night,burst,aspect,grain,bloom,exposure,clipNear,clipFar,focus,fade,wetLens,busPane;
+uniform float time,shower,day,night,burst,aspect,grain,bloom,exposure,clipNear,clipFar,focus,fade,wetLens,busPane,impact,pace;
 uniform vec2 px,fovScale;
 uniform vec3 sunCoord;
+${shafts}
 float noise(vec2 u){vec3 v=fract(vec3(u.xyx)*vec3(.1031,.1030,.0973));v+=dot(v,v.yzx+33.33);return fract((v.x+v.y)*v.z);}
 float depth(vec2 p){return clipNear*clipFar/(clipFar+(clipNear-clipFar)*texture2D(depths,p).x);}
 vec3 unproject(vec2 p){return vec3((p*2.-1.)*fovScale,-1.)*depth(p);}
@@ -77,7 +79,18 @@ void main(){
  vec3 col=sampleScene(uv);col=antialias(uv,col);
  if(focus>0.){float b=clamp(abs(1.-focus/d)-.158,0.,1.);col=mix(col,textureLod(image,uv,2.196*b).rgb,b);}
  col*=ao(uv,d);
- col=haze(uv,col);
+ col=haze(uv,scatter(col,uv,d));
+ // As the runner accelerates, smear only the outside of the lens. Leave
+ // faces, lettering and the route ahead in focus. No temporal feedback.
+ if(pace>.08){
+   vec2 ray=uv-.5;float m=pace*smoothstep(.325,.623,length(ray));
+   // Keep people solid. Average the near-ground streak symmetrically
+   // and suppress it at depth breaks rather than copying the silhouette.
+   vec2 offset=ray*.0049*m;
+   float rim=clamp(abs(texture2D(depths,uv+offset).r-texture2D(depths,uv-offset).r)*1250.,0.,1.);
+   vec3 streak=.5*(sampleScene(uv-offset)+sampleScene(uv+offset));
+   col=mix(col,streak,m*.244*(1.-rim));
+ }
  // Sample the projected sun through scene depth. A visible disc is required to make lens ghosts.
  vec2 off=sunCoord.xy-uv;
  if(sunCoord.z>.0 && night<.91 && shower<.92){
@@ -96,6 +109,12 @@ void main(){
  vec3 shadow=vec3(.0034,.0092,.0187)*(1.-smoothstep(.027,.47,luma(col)));
  col+=shadow;
  col*=1.-.169*dot(uv-.5,uv-.5)*2.9;
+ if(impact>.0){
+   // A single warm, hard-edged print of the scene. Do not blank the screen.
+   float accent=impact*(.81+.19*smoothstep(.12,.45,length(uv-.5)));
+   vec3 key=mix(col,vec3(luma(col)),.42);
+   col=mix(col,clamp((key-.185)*1.52+vec3(.222,.214,.193),0.,1.),accent*.81);
+ }
  col=mix(col,vec3(.035,.056,.09),fade);
  gl_FragColor=vec4(col,1.);
  #include <colorspace_fragment>
@@ -122,13 +141,14 @@ export class Lens{
   const beauty=this.main=target(2,2,hdr);beauty.depthTexture=new T.DepthTexture(2,2,T.UnsignedIntType);beauty.samples=ctx.compact?0:Math.min(4,r.capabilities.maxSamples);
   this.road=target(2,2,hdr);this.river=target(2,2,hdr);
   this.aux=new T.PerspectiveCamera();this.post=new T.Scene();this.camera=new T.OrthographicCamera(-1,1,1,-1,0,1);this.ctx=ctx;
-  const u=this.u={...ctx.u,image:{value:beauty.texture},depths:{value:beauty.depthTexture},px:{value:new T.Vector2()},fovScale:{value:new T.Vector2()},sunCoord:{value:new T.Vector3()},aspect:{value:1},clipNear:{value:.1},clipFar:{value:3200},grain:{value:.011},bloom:{value:.117},exposure:{value:.895},wetLens:{value:0},busPane:{value:0},focus:{value:0},fade:{value:0}};
+  const u=this.u={...ctx.u,image:{value:beauty.texture},depths:{value:beauty.depthTexture},px:{value:new T.Vector2()},fovScale:{value:new T.Vector2()},sunCoord:{value:new T.Vector3()},aspect:{value:1},impact:{value:0},pace:{value:0},clipNear:{value:.1},clipFar:{value:3200},grain:{value:.011},bloom:{value:.117},exposure:{value:.895},wetLens:{value:0},busPane:{value:0},focus:{value:0},fade:{value:0}};
+  this.light=atmosphere(quadVS,u,ctx.compact);
   const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({vertexShader:quadVS,fragmentShader:filmFS,uniforms:u,depthTest:false,depthWrite:false}));quad.frustumCulled=false;this.post.add(quad);
   this.frame=0;this.full=false;this.last=null;
  }
  resize(w,h,ratio=1){
   const a=Math.max(8,Math.floor(w*ratio)),b=Math.max(8,Math.floor(h*ratio));
-  this.renderer.setSize(a,b,false);this.main.setSize(a,b);this.u.px.value.set(1/a,1/b);this.u.aspect.value=a/b;
+  this.renderer.setSize(a,b,false);this.main.setSize(a,b);this.light.resize(a,b);this.u.px.value.set(1/a,1/b);this.u.aspect.value=a/b;
   let q=this.ctx.compact?.337:.515;this.road.setSize(Math.ceil(a*q),Math.ceil(b*q));this.river.setSize(Math.ceil(a*q*1.16),Math.ceil(b*q*1.16));this.reset=true;
  }
  reflect(scene,camera,level,which){
@@ -143,12 +163,14 @@ export class Lens{
   s.set(s.x*.5+.5,s.y*.5+.5,dir.dot(look));u.clipNear.value=camera.near;u.clipFar.value=camera.far;
   u.fovScale.value.set(1/camera.projectionMatrix.elements[0],1/camera.projectionMatrix.elements[5]);
   u.fade.value=state.fade||0;u.focus.value=state.focus||0;
+  u.impact.value=state.impact||0;u.pace.value=state.reduced?0:state.dash||0;
   u.exposure.value=.895-.21*(state.under||0);
   u.wetLens.value=Math.max(state.shower*.826,state.spray||0,state.aboard?state.wet*.67:0);u.busPane.value=state.aboard?1:0;
   let detail=this.full||this.reset||state.force,boat=state.boating,far=camera.position.y>12;
-  const road=state.place!=='hill'&&!state.era&&!far&&!boat&&camera.position.y>.3;
-  const river=!state.place&&(state.era||boat||far||camera.position.x>12||look.x>.1);
-  let shadow=detail||!this.ctx.compact||this.frame%2===0;r.shadowMap.needsUpdate=shadow;
+  const road=!state.shut&&state.place!=='hill'&&state.place!=='crystal'&&!state.era&&!far&&!boat&&camera.position.y>.3;
+  const inland=state.roam&&!far&&camera.position.x< -24&&camera.position.z< -54;
+  const river=!state.shut&&!inland&&!state.place&&(state.era||boat||far||camera.position.x>12||look.x>.1);
+  let shadow=detail||(!state.shut&&(state.roam?this.frame%(this.ctx.compact?3:2)===0:!this.ctx.compact||this.frame%2===0));r.shadowMap.needsUpdate=shadow;
   water.visible=false;
   let step=this.ctx.compact?4:2;
   const hidden=[];
@@ -158,8 +180,10 @@ export class Lens{
     this.reflect(scene,camera,-.067,'road');for(const m of hidden)m.visible=true;
   }
   if(river&&(detail||boat||this.frame%step===1))this.reflect(scene,camera,-8.25,'river');
-  water.visible=!state.place;
-  r.setRenderTarget(this.main);r.render(scene,camera);r.setRenderTarget(null);r.render(this.post,this.camera);
+  water.visible=!state.place&&!state.shut;
+  r.setRenderTarget(this.main);r.render(scene,camera);
+  this.light.paint(r,this.camera,camera,state);
+  r.setRenderTarget(null);r.render(this.post,this.camera);
   this.reset=false;return {...r.info.render};
  }
 }

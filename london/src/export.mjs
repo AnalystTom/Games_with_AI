@@ -18,7 +18,11 @@ export async function sources(pack,raw){
  if(!pack.sources)return;
  const files=await new Response(new Blob([raw(pack.sources)]).stream().pipeThrough(new DecompressionStream('deflate'))).json();
  const entries=Object.entries(files);
- for(let [name,[ext,media]] of Object.entries(pack.resources))entries.push(['london/assets/'+name+'.'+ext,raw(media)]);
+ for(const [name,[ext,media,codec]] of Object.entries(pack.resources)){
+  const bytes=raw(media);
+  const data=codec==='deflate'?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream(codec))).arrayBuffer()):bytes;
+  entries.push(['london/assets/'+name+'.'+ext,data]);
+ }
  for(let [k,font] of Object.entries(pack.fonts))entries.push(['london/assets/'+k+'.woff2',raw(font)]);
  for(let [id,clip] of Object.entries(pack.clips))entries.push([`london/checks/${id}/film.mp4`,raw(clip.film)]);
  return archive(entries);

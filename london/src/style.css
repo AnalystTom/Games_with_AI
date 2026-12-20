@@ -17,7 +17,7 @@
 #shopping span{font:normal .825em/1.4 Mono,monospace;letter-spacing:.05em;white-space:nowrap;color:#ffdfa5;text-transform:uppercase}#shopping strong{font-size:.98em;max-width:49vw;line-height:1.4}
 #page .albumCopy{display:flex;justify-content:space-between;align-items:center;gap:1em;margin:.66em 0}#page .albumCopy strong{font-size:.95em}#page .albumCopy button{margin:0}
 #page .giftRow{display:flex;align-items:center;gap:.8em;border-top:var(--border);padding:.73em .12em;line-height:1.38}#page .giftRow b{color:#ffdc9e}#page .giftRow small{color:#cad5da;margin-left:auto}
-#atlas{cursor:crosshair}#notify{pointer-events:none;z-index:2;max-width:min(560px,76vw)}
+#replay{letter-spacing:.04em;border-color:#ceff6b94;font-weight:700;height:2.4em;color:var(--acid);margin-top:.26em}#atlas{cursor:crosshair}#notify{pointer-events:none;z-index:2;max-width:min(560px,76vw)}
 @media(max-width:545px){.startrow{gap:6px}.startrow button{font-size:clamp(11px,3.14vw,14px);padding:0 .95em;gap:.43em}.destinations{gap:7px}.destination{padding:.67em;aspect-ratio:1.29}.destination strong{font-size:22px}.destination small{font-size:11.5px}.destination .ticket{font-size:10.5px}.titleblock{left:5.1vw}#secondary{left:5.1vw}#shopping{top:68px;font-size:.85em}}
 @media(max-width:388px){#tabs{gap:.28em}#tabs button{font-size:clamp(8.1px,2.49vw,10px);letter-spacing:.047em}}
 @media(max-width:360px){.startrow button{padding:0 .71em}.startrow #tripsBtn:before{display:none}.destination strong{font-size:19px}}
@@ -25,3 +25,41 @@
 @media(max-height:390px){.destination{padding:.5em .72em;aspect-ratio:2.15}.destination strong{font-size:19px}.destination small{font-size:11px}#shopping{top:56px;padding:.47em .66em;font-size:11px}.startrow button{padding:0 1em}#tabs{gap:.53em}}
 @media(max-height:540px) and (pointer:coarse){#shopping{top:54px;left:calc(var(--edge) + 72px)}#notify{top:47%}}
 @media(prefers-reduced-motion:reduce){.destination img{transition:none}.destination:hover img{transform:none}}
+.filmTools,.pair{display:flex;align-items:center;gap:.73em}.filmTools{flex-wrap:wrap}.pair{margin-bottom:1.2em}.pair span{font-size:1.38em;align-self:flex-end;padding-bottom:.47em;color:var(--acid)}.pair label{flex:1;font:.82em Mono;letter-spacing:.12em;color:#c2d0d5;text-transform:uppercase}.pair select{display:block;width:100%;font:700 1.23em Sans;color:#fbfdf7;min-height:40px;border:var(--border);background:#1d292f;padding:.52em;margin-top:.49em;border-radius:9px;cursor:pointer}
+#compareScene{position:relative;aspect-ratio:1280/592;width:100%;border-radius:11px;overflow:hidden;background:#0a151e;margin-bottom:.84em}#compareScene canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0}#compareScene[data-ready=true] canvas{opacity:1}#compareScene canvas:first-of-type{z-index:1;clip-path:inset(0 calc(100% - var(--wipe)) 0 0)}#compareScene i{position:absolute;left:var(--wipe);top:0;bottom:0;background:var(--acid);width:2px;z-index:2;box-shadow:0 0 5px #0d1619}#compareScene i:before{content:'‹ ›';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:100%;width:32px;line-height:32px;background:var(--acid);text-align:center;color:#0e1919;font:900 21px/32px Arial;font-style:normal;box-shadow:0 2px 5px #10292a80}#page #wipe{position:absolute;inset:0;z-index:3;opacity:0;margin:0;width:100%;height:100%;cursor:ew-resize;touch-action:none}#compareScene:has(:focus-visible){outline:2px solid var(--acid);outline-offset:3px}
+@media(max-width:375px){.filmTools button,.angles button{font-size:.9em;padding:0 .8em}#page .videos:not(.angles){display:grid;grid-template-columns:1fr 1fr}}
+/* Film room. Preserve a complete 16:9 image even in the small embedded player. */
+#modal>article:has(#page[data-tab=films]){width:clamp(542px,min(66vw,87dvh),920px);gap:1em}
+#page[data-tab=films]{padding-bottom:.72em}#diary{display:grid;grid-template-columns:minmax(0,1fr);gap:1.03em}
+#diary .stages,#diary .cutNav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4em}
+#diary .stages button,#diary .cutNav button{border-radius:9px;border:var(--border);font-weight:740;min-height:40px;background:#fff1;padding:.48em .1em;line-height:1.3}
+#diary .stages button[aria-pressed=true]{color:var(--acid);background:#c1ff5711;border-color:var(--acid)}
+#diary button:not(:disabled):hover,#diary summary:hover,#diary button:focus-visible{filter:brightness(1.25);border-color:var(--fg)}
+#page #diary video{margin:0;touch-action:auto;background:#040709}
+.cutTitle{display:flex;gap:1em;align-items:center;justify-content:space-between}
+#page .cutTitle h1{font-size:2em;margin:0}.cutTitle small{color:var(--acid);font:normal .88em/1.2 Mono,monospace;white-space:nowrap}
+#page #cutNote{line-height:1.49;margin:.52em 0 0}#diary .cutNav{grid-template-columns:repeat(6,minmax(0,1fr));margin-top:1em}
+#diary .cutNav button{background:#ffffff06;font-size:.87em;border-radius:7px;padding:.5em .15em}
+#diary .cutNav span{display:block;color:var(--acid);font:normal .94em/1.45 Mono,monospace}
+#diary .filmTools{gap:.51em}#diary .filmTools button{flex:auto;font-size:.95em;height:3.2em;padding:0 .91em}
+.cutFoot{border-top:var(--border);padding-top:.31em}.cutFoot summary{cursor:pointer;font-size:.9em;font-weight:670;line-height:2.95}
+.cutFoot dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.8em 1.2em;font:normal .85em/1.5 Mono,monospace}.cutFoot dt{color:#bac3c8}.cutFoot dd{overflow-wrap:anywhere;user-select:text;margin:0}#page .cutFoot p{font-size:.83em;line-height:1.5;margin:0}
+@media(max-width:540px){#diary .stages button{font-size:.92em}#diary .cutNav{grid-template-columns:repeat(3,minmax(0,1fr))}#diary .cutNav button{display:flex;align-items:center;justify-content:center;gap:.48em}#diary .filmTools button{font-size:.9em;padding:0 .56em;min-height:39px}#page .cutTitle h1{font-size:1.78em}#diary .cutTitle small{font-size:.79em}}
+@media(max-width:355px){#diary .cutNav span{display:none}#diary .cutTitle{gap:.4em}#diary .cutTitle small{white-space:normal;text-align:right;max-width:5em}#diary .filmTools{gap:.33em}#diary .filmTools button{font-size:.83em;padding:0 .47em}}
+@media(max-height:710px){
+ #modal>article:has(#page[data-tab=films]){gap:.6em;padding-block:12px}
+ #diary{gap:.7em}#diary .cutNav{margin-top:.6em}
+ #page:has(#compareScene)>h1{font-size:1.95em;margin-bottom:.28em}#page:has(#compareScene) :is(p,.pair,.angles){margin-bottom:.7em}
+}
+@media(min-width:460px) and (max-height:560px){
+ #modal>article:has(#page[data-tab=films]){width:min(100%,1050px);padding:8px 12px 12px;display:grid;grid-template-columns:minmax(0,1fr) 33px;grid-template-rows:auto minmax(0,1fr);gap:7px 14px}
+ #modal>article:has(#page[data-tab=films]) header{grid-area:1/2}#modal>article:has(#page[data-tab=films]) #homeBtn{display:none}#modal>article:has(#page[data-tab=films]) nav{grid-area:1/1}
+ #page[data-tab=films]{grid-area:2/1/3/3;padding:0}#diary{grid-template-columns:minmax(0,1.76fr) minmax(162px,1fr);grid-template-rows:max-content max-content max-content 1fr;gap:.57em .95em;align-items:start}
+ #diary .stages{grid-area:1/1}#diary .stages button{min-height:34px;font-size:.89em}#diary video{grid-area:2/1/5/2;max-height:calc(100dvh - 109px);object-fit:contain}#diary .filmTools{grid-area:2/2;display:grid;align-content:start;gap:.46em}#diary .filmTools button{width:100%;height:2.95em;min-height:35px;font-size:.95em}
+ #diary .cutInfo{display:contents}#page .cutTitle{grid-area:1/2;display:block}#page .cutTitle h1{font-size:1.32em}#page .cutTitle small{font-size:.8em}
+ #page #cutNote{grid-area:3/2;font-size:.87em;line-height:1.39;margin:0}#diary .cutNav{grid-area:5/1/6/3;margin:0}#diary .cutFoot{grid-column:1/-1}
+ #page:has(#compareScene){display:grid;grid-template-columns:minmax(0,1fr) minmax(142px,30%);grid-auto-rows:max-content;align-content:start;gap:.62em 1em;align-items:start}
+ #page:has(#compareScene)>h1{display:none}#page:has(#compareScene) .pair{grid-area:1/1;margin:0}#page:has(#compareScene) .pair label{font-size:.78em}#page:has(#compareScene) .pair select{min-height:32px;margin-top:2px;padding:.3em;font-size:1.15em}
+ #page #compareScene{grid-area:2/1;margin:0;width:min(100%,calc((100dvh - 128px)*2.16))}#page:has(#compareScene) .angles{grid-area:1/2/3/3;display:grid;align-content:start;gap:.52em;margin:0}#page:has(#compareScene) .angles button{width:100%}
+ #page:has(#compareScene) p{grid-column:1/-1;margin:0;line-height:1.45}#page:has(#compareScene) #returnFilm{grid-area:2/2;align-self:end}#page:has(#compareScene) #compareInfo{grid-area:3/1/4/3}
+}

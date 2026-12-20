@@ -683,8 +683,8 @@ function foamMaterial(uniforms) {
         fleck=wash.z<.5?vec2(0.):(vert<.5?vec2(-1.,-.67):vert<1.5?vec2(1.,-.67):vec2(0.,1.334));
         riverUV=(modelMatrix * vec4(position,1.)).xz;
         float phase=riverUV.x*2.14+riverUV.y*1.63;
-        transformed.y += .021*sin(phase+riverTime*3.31)+.015*cos(phase*2.13-riverTime*4.17);`);
-    shader.fragmentShader = shared+'uniform sampler2D chop; uniform float riverNight;\n'+shader.fragmentShader
+        transformed.y += .005*sin(phase+riverTime*3.31)+.004*cos(phase*2.13-riverTime*4.17);`);
+    shader.fragmentShader = shared+'uniform sampler2D chop; uniform float riverNight; uniform vec3 riverSky,riverSun;\n'+shader.fragmentShader
       .replace('#include <color_fragment>',`#include <color_fragment>
         // The wake moves over the noise field, not vice versa. This keeps
         // the froth streaming aft even from a locked chase camera.
@@ -692,15 +692,21 @@ function foamMaterial(uniforms) {
         vec2 d = vec2(.039,-.047) * riverTime;
         float a = texture2D(chop,uv+d).r;
         float b = texture2D(chop,vec2(uv.y,-uv.x)*3.82-d+a*.039).r;
-        float cell = .56*a+.44*b;
-        float edge = abs(foam.x + (a-.5)*.64);
-        float density = 1.-smoothstep(.04,1.,edge);
-        float froth = smoothstep(.27,.65,cell+.22*density);
+        // Break the surface into aerated patches between windows of real
+        // reflected water. Never sample the active river mirror in this pass.
+        float grit = texture2D(chop,uv*11.73 + .4*vec2(b,a) - 1.8*d).r;
+        float cell = .37*a+.4*b+.23*grit;
+        float edge = abs(foam.x+(a-.5)*.72+(b-.5)*.36);
+        float density = (1.-smoothstep(.29,1.,edge))*(1.-smoothstep(.72,1.,abs(foam.x)));
+        float lace = 1.-smoothstep(.012,.106,abs(grit*.72+b*.28-.492));
+        float froth = smoothstep(.445,.665,cell+.09*density);
         float spray = foam.z;
-        float alpha = mix(density*(.13+.87*froth)*(.44+.87*b),(.75+.52*b)*(1.-smoothstep(.04,.693,length(fleck))),spray);
-        diffuseColor.a *= foam.y * alpha;
-        diffuseColor.rgb = mix(vec3(.24,.46,.43),vec3(1.03,1.12,1.09),max(spray,froth))
-                         * mix(vec3(1.),vec3(.078,.118,.158),riverNight);`);
+        float alpha = mix(density*(.053+.73*froth+.16*lace)*(.34+.88*grit),(.77+.51*b)*(1.-smoothstep(.08,.748,length(fleck))),spray);
+        diffuseColor.a *= min(1.,foam.y*alpha);
+        float shade = .48+.52*smoothstep(5.,24.,abs(riverUV.y));
+        vec3 lighting = riverSky*vec3(.95,.86,.74)*.83+riverSun*shade*(.092+.152*grit);
+        vec3 body = mix(vec3(.32,.56,.54),vec3(1.02,1.08,1.11),max(spray,froth));
+        diffuseColor.rgb=lighting*body*mix(.58+.51*grit,1.44,spray)*(.54+.46*shade);`);
   };
   return mat;
 }
@@ -711,7 +717,13 @@ function foamMaterial(uniforms) {
 function makeWash(root, uniforms, spec, player=false) {
   const {stern,bow,beam,props,run,force}=spec;
   const steps=player?64:32, stride=player?5:3, tracks=6;
-  const trackSize=(steps+1)*stride, sprayCount=player?480:0;
+  const trackSize=(steps+1)*stride, sprayCount=player?846:0;
+  // Independent dimensions for droplets; a single phase ramp produces a
+  // dotted lattice in a still and conspicuous parallel lanes in motion.
+  let noiseSeed=218133;
+  const drops=Float32Array.from({length:sprayCount*6},()=>{
+    noiseSeed=(Math.imul(noiseSeed,1664525)+1013904223)>>>0;return noiseSeed/4294967296;
+  });
   const startSpray=trackSize*tracks, count=startSpray+sprayCount*3;
   const pos=new T.BufferAttribute(new Float32Array(count*3),3);
   const wash=new T.BufferAttribute(new Float32Array(count*3),3);
@@ -733,7 +745,7 @@ function makeWash(root, uniforms, spec, player=false) {
     let idx=track*trackSize+i*stride;
     for(let k=0;k<stride;k++,idx++) {
       const across=2*k/(stride-1)-1, dist=offset+width*across;
-      pos.setXYZ(idx,x+dist*rx,.063+height*(1-across*across),z+dist*rz);
+      pos.setXYZ(idx,x+dist*rx,.018+min(.022,height)*(1-across*across),z+dist*rz);
       wash.setXYZ(idx,across,level,0);
     }
   }
@@ -758,8 +770,9 @@ function makeWash(root, uniforms, spec, player=false) {
       }
       row(k+2,i,x,z,rx,rz,s*(beam*.79+length*.202),width*1.22,
         level*.084*fade,level*.47*fade*smooth(u*10));
-      row(k+4,i,x,z,rx,rz,s*(props+.033*length),spread*1.54+length*.084,
-        level*(.131+(player?.52*Math.exp(-((length-2.8)**2)/6):0))*fade,level*fade*(1.28-.62*u));
+      const centre=player?props*(1-smooth(length/8.9)):props+.033*length;
+      row(k+4,i,x,z,rx,rz,s*centre,spread*1.69+length*(player?.132:.084),
+        level*.032*fade,level*fade*(player?.82-.46*u:1-.58*u));
     }
   }
   if(!player) {
@@ -813,16 +826,17 @@ function makeWash(root, uniforms, spec, player=false) {
     // Short ballistic flecks thrown from the chines and engine legs.
     const fast=sat(abs(speed)/18);
     for(let j=0;j<sprayCount;j++) {
-      const s=j%2?1:-1, seed=(j*.618034)%1, age=(time*(1.77+seed)+j*.3767)%1;
-      const jet=j%5<2, u=age*(1-age), size=.008+seed*.037;
+      const s=j%2?1:-1, n=j*6,seed=drops[n],age=(time*(1.62+drops[n+1]*1.74)+drops[n+2])%1;
+      const jet=j%5<2, u=age*(1-age), size=.006+.036*drops[n+3]**2;
       const load=sat(s*(launch.roll||0)*6);
-      const off=s*((jet?props:beam*.87)+age*(.31+seed*(jet?.96:1.78)+load*1.438)*fast);
-      const d=(jet?stern:-2.613+seed*1.54)+age*(1.224+fast*5.18);
-      const px=x+rx*off-rz*d, pz=z+rz*off+rx*d, py=.092+u*(.8+seed*(jet?6.67:2.098+load*3.25))*fast;
+      const off=s*((jet?props:beam*.815)+age*(.23+seed*(jet?.78:2.35)+load*1.51)*fast);
+      const d=(jet?stern:-2.73+drops[n+4]*2.71)+age*(1.14+fast*(2.7+seed*2.81));
+      const px=x+rx*off-rz*d, pz=z+rz*off+rx*d, py=.049+u*(.452+drops[n+5]**1.66*(jet?3.55:2.97+load*3.47))*fast;
       const i=startSpray+j*3;
       pos.setXYZ(i,px-rx*size,py,pz-rz*size);pos.setXYZ(i+1,px+rx*size,py,pz+rz*size);
-      pos.setXYZ(i+2,px-rz*size*2.7,py+size*2.05,pz+rx*size*2.7);
-      for(let k=0;k<3;k++) wash.setXYZ(i+k,0,level*fast*u*3.28,1);
+      const streak=1.25+3.19*fast*seed;
+      pos.setXYZ(i+2,px+size*(s*rx*1.51-rz*streak),py+size*(3.3-4.43*age),pz+size*(s*rz*1.51+rx*streak));
+      for(let k=0;k<3;k++) wash.setXYZ(i+k,0,level*fast*u*4.93,1);
     }
     pos.needsUpdate=wash.needsUpdate=true;
   }
@@ -893,7 +907,7 @@ function waterline(root,uniforms,hull,kind) {
 // movement callbacks. The caller owns launch state, time and the water plane.
 export function buildBoats(scene,ctx) {
   const root=new T.Group(); root.name='Thames • vessels and landing';
-  const uniforms={riverNight:{value:0},riverTime:{value:0},chop:{value:chopMap()}};
+  const uniforms={riverNight:{value:0},riverTime:{value:0},chop:{value:chopMap()},riverSky:ctx.u.skyLight,riverSun:ctx.u.sunLight};
   const library=new Map(), surfaces=[];
   function vessel(name,build) {
     if(!library.has(build)) {

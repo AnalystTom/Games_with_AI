@@ -1,5 +1,28 @@
 import {chromium} from 'playwright-core';import fs from 'node:fs';import {resolve} from 'node:path';import {pathToFileURL} from 'node:url';import assert from 'node:assert/strict';
-import {course} from '../src/sim.mjs';
+import {course,gates,through} from '../src/sim.mjs';
+import {sampleTide} from '../src/tideRide.mjs';import {starlings} from '../src/estuary.mjs';
+for(const g of gates.slice(0,-1)){
+ const {x,z,dx,dz,width:w}=g;
+ assert(through(g,x-dz,z+dx,x+dz,z-dx));
+ assert(!through(g,x-2*dz,z+2*dx,x-dz,z+dx));
+ for(const side of [-1,1]){
+  const a=x+side*(w+.12)*dx,b=z+side*(w+.12)*dz;
+  assert(!through(g,a-dz,b+dx,a+dz,b-dx));
+ }
+}
+let nearest=Infinity,count=0,lastX=-1000,entry=0,inWater=false;
+for(let i=0;i<=2270;i++){
+ const r=sampleTide({},i/100);assert(r.x>lastX);lastX=r.x;
+ if(!inWater&&r.stroke>.4)entry++;inWater=r.stroke>.4;
+ if(Math.abs(r.x)>15)continue;
+ for(const side of [-1,1]){
+  const x=-1.553+Math.sin(r.sweep)*2.07*Math.cos(r.dip),z=side*(.709+Math.cos(r.sweep)*2.07*Math.cos(r.dip));
+  const tip=r.z+z*Math.sin(r.yaw)-x*Math.cos(r.yaw);
+  for(const [centre,w] of starlings)nearest=Math.min(nearest,Math.abs(tip-centre)-w);
+  count++;
+ }
+}
+assert(nearest>.45&&entry>=6);console.log('Scull centreline checks',count,'minimum clearance',nearest.toFixed(3),'m, strokes',entry);
 const exe=process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',browser=await chromium.launch({headless:true,executablePath:exe,args:['--enable-gpu','--use-angle=metal','--ignore-gpu-blocklist','--disable-gpu-vsync']});
 const folder=resolve('london/work/'+(process.env.SHOOT||'route'));fs.mkdirSync(folder,{recursive:true});
 const file=pathToFileURL(resolve(process.env.FILE||'london/work/live.html')).href;
@@ -43,7 +66,11 @@ try{
  const dock=await toAction();console.log('Find dock holding W+Shift',dock);if(dock[0]!=='Take the reel')fail.push('landing');await shot('collect');
  await page.evaluate(()=>GTS.trip.action());await shot('ramp');const ramp=await run('Halfway down the gangway',[[302,60]]);await shot('gangway');
  await page.evaluate(()=>GTS.trip.yaw=-Math.PI/2);const board=await toAction();console.log('Board from the pontoon',board);if(board[0]!=='Board the launch'||Math.abs(board[3]+7.53)>.12)fail.push('boarding');
- await shot('board');await page.evaluate(()=>{GTS.trip.action();for(let i=0;i<42;i++)GTS.trip.tick(.022)});await shot('chase');await page.evaluate(()=>GTS.trip.switch());await shot('helm');await page.evaluate(()=>GTS.trip.switch());
+ await shot('board');const entryTimes=await page.evaluate(()=>{const t=GTS.trip;t.action();return t.boardFrom});
+ for(const [n,sec] of [['deck',entryTimes.run-.045],['aboard',entryTimes.run+.224],['seat',entryTimes.land+.096],['turn',entryTimes.release+.575],['chase',entryTimes.end+.023]]){
+  await page.evaluate(to=>{const t=GTS.trip;while(t.intro<to-.00001)t.tick(Math.min(.022,to-t.intro))},sec);await shot(n);
+ }
+ await page.evaluate(()=>GTS.trip.switch());await shot('helm');await page.evaluate(()=>GTS.trip.switch());
  const drive=()=>page.evaluate(()=>{
   const {trip:t}=GTS,k=t.keys;let n=t.gate,start=n,l=t.launch,last=[l.x,l.z],elapsed=0;
   for(let j=0;j<950&&t.mode==='run'&&t.gate===start;j++){
@@ -55,9 +82,31 @@ try{
  let lap=[];if(board[0])for(let i=0;i<course.length;i++){const r=await drive();lap.push(r);if([1,2,3,6,8].includes(i))await shot('gate'+(i+1));if(r.i===i||r.mode!=='run')break}
  console.log('Getaway',JSON.stringify(lap));if(lap.at(-1)?.mode!=='finish')fail.push('getaway');
  if(lap.at(-1)?.mode==='finish'){
-  for(let [name,n] of [['throw',11],['catch',10],['celebrate',26],['after',35]]){
+  for(let [name,n] of [['berth',10],['reach',8],['throw',7],['flight',6],['catch',6],['celebrate',24],['after',21]]){
    await page.evaluate(n=>{for(let k=0;k<n;k++)GTS.trip.tick(1/24)},n);await shot(name);
   }
+  // Replay the inputs at a different tick rate. Also render the approach
+  // continuously, so the wake has history rather than isolated stills.
+  const tape=await page.evaluate(()=>{
+   const {trip:t,world:w}=GTS,save=JSON.stringify(t.boatState()),champ=JSON.stringify(t.champion),steps=t.tape?.steps;
+   if(!t.canReplay||!steps?.length)return {ok:false};
+   t.watchRun();t.tick(.056);t.action();if(t.playback||JSON.stringify(t.boatState())!==save)return {ok:false,reason:'early exit'};
+   t.watchRun();let correct=false,i=0,seen=0;const pictures={};
+   while(t.playback&&i++<1450){
+    t.tick(1/24);
+    if(t.mode==='finish'&&t.playback)correct=t.mission===t.best&&JSON.stringify(t.splits)===champ;
+    const crossing=seen!==t.gate;
+    if(t.playback&&(crossing||i%4===0)){
+     w.render(1/6,true);
+     if(crossing&&[2,3,4,6,8].includes(t.gate))pictures[t.gate]=document.getElementById('screen').toDataURL('image/jpeg',.93).split(',')[1];
+    }
+    seen=t.gate;
+   }
+   const ok=correct&&i<1450&&!t.playback&&save===JSON.stringify(t.boatState())&&JSON.stringify(t.champion)===champ;
+   return {ok,pictures,steps:steps.length/3,ticks:i,score:t.mission};
+  });
+  if(!process.env.NO_SHOTS)for(const [key,b] of Object.entries(tape.pictures||{}))fs.writeFileSync(`${folder}/replay${key}.jpg`,Buffer.from(b,'base64'));
+  delete tape.pictures;console.log('Input replay and return to finish',tape);if(!tape.ok)fail.push('Replay');
   const status=await page.evaluate(()=>{const t=GTS.trip,first=t.best;t.action();const reset=[t.mode,t.gate,t.mission];t.atPier=t.hasFilm=true;t.place({x:287,z:60,yaw:0,pitch:0});t.action();t.mission=t.limit-.012;t.tick(.02);const lost=t.mode;t.action();return {reset,lost,retry:t.mode,best:t.best===first&&first>25}});
   console.log('Deadline and retry',status);if(status.lost!=='miss'||status.retry!=='pier'||!status.best||status.reset.join(':')!=='pier:0:0')fail.push('Deadline / best');
  }

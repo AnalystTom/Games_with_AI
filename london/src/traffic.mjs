@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {betweenCamera} from './kerb.mjs';
 
 // All models face +X in their own space. Local +Z is the driver's side;
 // the public yaw, unlike the modelling basis, is measured from -Z.
@@ -926,15 +927,22 @@ function destinationBlinds(){
 export function buildTraffic(scene,ctx) {
   const group=new T.Group();group.name='London | traffic';scene.add(group);
   const agents=fleet(),vehicles=agents.map(a=>a.state);
-  let active=agents;
+  let active=agents,picture=null;
   const basis=new T.Matrix4();
   const orient=(a,m)=>a.turn?basis.multiplyMatrices(a.turn,m):m;
   function routes(lines,district){
+    picture=null;
     if(lines==null){active=agents;return}
     active=[];
     // Lease each vehicle only once so no district can overrun the instancing
     // buffers or change the identity of the first chapter's passenger bus.
     const available=agents.slice();
+    if(district?.key==='old'){
+      // Reserve a getaway cab from the existing mesh and wheel budget. None
+      // of the moving road vehicles switch identity or snap to the kerb.
+      const a=available.splice(available.findIndex(v=>v.model==='cab'),1)[0];
+      picture={...a,state:{...a.state,id:'picture-cab'},turn:new T.Matrix4(),lane:true,district,sign:1,route:0};
+    }
     for(const [direction,{points,count,speed=6,fleet=['bus','cab','car']}] of lines.entries()){
       if(!points||points.length<2)continue;
       let busCount=0;
@@ -1030,7 +1038,8 @@ export function buildTraffic(scene,ctx) {
     return travel;
   }
   for(const a of agents)if(a.model==='bus')a.state.at=t=>sample(a,t);
-  function update({dt,time,camera,night=0}={}) {
+  function update({dt,time,camera,night=0,cab=null,responseFade,motor,patrol,player,photo}={}) {
+    const playerCars=patrol?.fleet??(motor?[motor]:[]);
     // Match replay and photo mode exactly; dt alone also supports a caller
     // without an absolute simulation clock.
     if(Number.isFinite(time)) elapsed=time;
@@ -1044,14 +1053,32 @@ export function buildTraffic(scene,ctx) {
       clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
       frustum.setFromProjectionMatrix(clip);eye.setFromMatrixPosition(camera.matrixWorld);
     }
-    for(const a of active) {
+    for(let j=0,n=active.length+(picture&&cab?1:0);j<n;j++) {
+      const a=active[j]||picture;
       const {state:v,sign,model,r,axles}=a;
       const bus=model==='bus',bike=model==='bike';
       // Bounded variation around lane speed, never integrated independently:
       // at most 2.5 m of closing on a >=16 m centre gap, including at the seam.
-      const travel=sample(a,elapsed);
+      let travel;
+      if(a===picture){
+        const {x,z,yaw,d,speed}=cab,c=sin(yaw),s=-cos(yaw),h=cab.y;
+        Object.assign(v,{x,z,y:h,yaw,speed});a.fx=c;a.fz=s;a.fade=cab.fade;travel=d;
+        a.turn.set(c,0,-s,x-c*x+s*z, 0,1,0,h-road, s,0,c,z-s*x-c*z, 0,0,0,1);
+      }else travel=sample(a,elapsed);
       if(!camera)continue;
-      const fade=a.fade??smooth(min(v.x-start,end-v.x)/37);
+      let fade=a.fade??smooth(min(v.x-start,end-v.x)/37);
+      if(responseFade&&a!==picture)fade*=responseFade(v);
+      if(patrol&&player&&!photo&&!bike)fade*=betweenCamera(v,eye,player);
+      // Leave room for both the driven and the parked cars.
+      for(const motor of playerCars){
+        if(abs(v.x-motor.x)>=27||abs(v.z-motor.z)>=27)continue;
+        const dx=v.x-motor.x,dz=v.z-motor.z;
+        const c=Math.abs(cos(v.yaw-motor.yaw)),s=Math.abs(sin(v.yaw-motor.yaw));
+        const across=Math.abs(dx*cos(v.yaw)+dz*sin(v.yaw))-.5*(v.width+motor.width*c+motor.length*s);
+        const along=Math.abs(dx*sin(v.yaw)-dz*cos(v.yaw))-.5*(v.length+motor.length*c+motor.width*s);
+        fade*=smooth(max((across-.13)/.68,(along-.62)/(motor.active?6.82:3.32)));
+      }
+      v.visible=fade>.018;
       if(fade<=.001)continue;
       const L=v.length/2,W=v.width/2;
       bound.center.set(v.x,road+(bus?2.18:.913),v.z);

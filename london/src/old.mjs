@@ -855,20 +855,77 @@ export function buildWalk(scene,ctx,data){
  function grind(){
   replace(154856449);const ctr=[-42.65,-31.88];
   const loop=(r,n=64)=>Array.from({length:n},(_,i)=>[ctr[0]+r*cos(i*TAU/n),ctr[1]-r*sin(i*TAU/n)]);
-  curtainWall(loop(4.39,24),.2,3.21,1,0x67413c,1.42);
+  // At the loading ramp the player passes within a couple of metres of the
+  // rotunda. Model the circular counter behind clear panes: the view slides
+  // between real pendants, crockery and seats, not a repeated office texture.
+  const clear=make('Coffee house · curved panes',new T.MeshStandardMaterial({...props,transparent:true,opacity:.19,depthWrite:false,roughness:.135,metalness:.24,envMapIntensity:1.2}),false);
+  clear.mat.forceSinglePass=true;
+  const roast=make('Coffee house · resin and copper',new T.MeshBasicMaterial(props),false);
+  shell(clear,loop(4.391,48),.313,3.149,0x8ba5af);
+  cap(roast,loop(4.39),3.154,0x683624);cap(roast,loop(4.32),.047,0x5d4538);
+  shell(roast,loop(2.067),.05,1.052,0x9e4d37,0x573623);
+  shell(roast,loop(2.22),1.053,1.147,0xdd9764,0xd19d70);
+  shell(roast,loop(1.23,16),.16,3.098,0x462723);
+  for(const [r,h,k] of [[1.39,2.28,0xf4af62],[1.47,1.66,0xbd7344],[1.29,2.93,0xe1ac76],[2.12,.183,0xe3bd72]])shell(roast,loop(r,36),h,h+.042,k);
+  for(let j=0;j<16;j++){
+   const f=frame(...ctr,j*TAU/16+.017),veg=j%2===1;
+   f.box(roast,0,.73,2.072,.029,.66,.054,0x5c3121);
+   if(j!==14){
+    for(let i=0;i<4;i++){
+     const u=.107*(i-1.5),h=.123+.092*((4*j+i)%5)*.21;
+     f.box(roast,u,1.728+h*.5,1.34,.074,h,.088,[0x385c46,0x994524,0x864434,0x335647][(j+i)%4]);
+     f.box(roast,u,1.72+h,1.34,.04,.071,.043,0xdcac78);
+     f.panel(roast,u,1.706+h*.6,1.39,.069,h*.393,0xdab78b);
+    }
+    f.box(roast,-.073,1.218,1.92,.104,.147,.109,0xffecc6);
+    f.box(roast,.132,1.208,2.072,.098,.127,.093,j%2?0xc44223:0xddd2bc);
+   }
+   if([13,14,15].includes(j))continue;
+   // Conical enamel shades, opal lower lip and curved brass counter foot.
+   const h=2.304+.135*(j%3);
+   rod(roast,f.p(0,h+.052,3.354),f.p(0,3.17,3.354),.015,0x291f20,5);
+   rod(roast,f.p(0,h,3.354),f.p(0,h+.239,3.354),.191,veg?0xa84b31:0x21443d,12,.059,true);
+   rod(lights,f.p(0,h-.027,3.354),f.p(0,h+.008,3.354),.153,lamp,12,.181,true);
+   rod(lights,f.p(0,h-.105,3.354),f.p(0,h-.018,3.354),.05,new T.Color(3.87,2.31,.991),9,.083,true);
+   if(j%3===2){
+    f.box(roast,0,.44,3.91,1.264,.824,.492,0x51463a);
+    for(let a=-2;a<=2;a++){
+     const u=.197*a,z=3.81+.126*(a%2);
+     rod(roast,f.p(u,.837,z),f.p(u*(.842+a*.1),1.37+.31*sin(j*41+a*.74),z+.148*a),.086,a%2?0x5f843e:0x44683b,5,.003);
+    }
+   }else{
+    f.box(roast,0,.832,3.44,.894,.084,.712,0xcd8e49);
+    for(const a of [-1,1]){
+     f.box(roast,a*.323,.42,3.44,.059,.833,.093,0x392e2a);
+     f.box(roast,a*.525,.484,3.61,.374,.076,.429,0x963b2c);
+     f.box(roast,a*.688,.779,3.61,.058,.521,.432,0x63261d);
+     f.box(roast,a*.556,.257,3.61,.093,.457,.096,0x2d2723);
+     rod(roast,f.p(a*.169,.862,3.573),f.p(a*.169,.98,3.573),.058,0xf1dace,8,.074,true);
+    }
+    f.box(roast,0,.994,3.437,.158,.215,.017,veg?0x216277:0xdb452a);
+    for(let row=0;row<3;row++)f.panel(roast,.018,1.053-row*.03,3.45,.095,.009,0xffe7c0);
+   }
+   if(j%2===0)spill(f,0,4.63,4.67,4.185,0xf1a453);
+  }
+  const bar=frame(...ctr,PI+.33);
+  bar.box(roast,0,1.357,1.763,1.074,.439,.54,0xa83327);
+  bar.box(roast,0,1.293,2.051,.96,.236,.065,0x452d23);bar.box(roast,0,1.568,1.874,1.113,.077,.456,0xefe2c8);
+  for(let j=-2;j<=2;j++)bar.box(roast,j*.158,1.657,1.942,.114,.096,.119,0xfce2bb);
   shell(base,loop(4.438),0,.389,0x782326);shell(base,loop(4.629),3.18,4.663,0xf9ebd9);
   for(const [r,y] of [[4.7,3.177],[4.71,4.677],[4.619,4.865]])shell(steel,loop(r),y,y+.121,0x59262b);
   for(let i=0;i<24;i++){
    const q=frame(...ctr,-PI/2+TAU*i/24);q.box(steel,0,1.706,4.422,.104,3.218,.181,0x922223);
-   q.box(lights,0,2.863,4.388,.51,.077,.112,lamp);
+   q.box(steel,0,.416,4.411,.117,.815,.197,0x411921);
+   q.box(steel,0,2.821,4.416,1.167,.068,.083,0x5b2221);
   }
-  for(const [k,str] of ['SHOREDITCH GRIND','ESPRESSO & COCKTAILS'].entries()){
+  for(const [k,str] of ['SHOREDITCH GRIND','COFFEE & COCKTAILS'].entries()){
    for(let i=0;i<str.length;i++){
     const q=frame(...ctr,-.819+PI*k-(.142*(i-(str.length-1)/2)));
-    if(str[i]!==' ')sign(q,0,3.94,4.652,.629,.892,text(str[i],'#f3debc','#421f24','bold 100px Arial',52,72),signage);
+    q.box(lights,0,3.94,4.639,.666,.887,.062,0xedd8b7);
+    if(str[i]!==' ')sign(q,0,3.94,4.684,.665,.892,text(str[i],'#edd8b7','#421f24','bold 100px Arial',68,96),signage);
    }
   }
-  const q=frame(...ctr,-.863);doors(q,0,1.841,2.73);
+  const q=frame(...ctr,-.863);doors(q.shift(0,4.251),0,1.841,2.73);
   q.box(steel,0,5.031,0,7.19,.228,.4,iron);
   for(let i=0;i<5;i++){
    q.box(steel,(i-2)*1.37,5.61,0,.082,1.24,.087,iron);
@@ -957,6 +1014,20 @@ export function buildWalk(scene,ctx,data){
   spill(f,0,1.14,min(w,12),3.998,j%2?0xe18a56:0x85a3c9);
  }
  const works=warehouse(154856383,6,0x89543b,true);
+ // An edition of the artist's own screenprint wraps the bakehouse alley.
+ // A shallow rail carries the wash of light down to its damp brick plinth.
+ {
+  const f=works[11],spot=4.059;
+  f.box(steel,spot,2.195,.098,5.65,3.221,.105,0x35343c);
+  mural(f,spot,2.194,.177,5.457,3.061,0);
+  for(const off of [-2.69,2.69])f.box(steel,spot+off,2.167,.221,.081,3.199,.083,0x6a5741);
+  for(const off of [-1.82,0,1.82]){
+   f.box(steel,spot+off,3.969,.318,.059,.083,.754,ink);
+   f.box(steel,spot+off,3.896,.661,.73,.163,.186,iron);
+   f.panel(lights,spot+off,3.887,.763,.648,.068,led);
+  }
+  spill(f,spot,1.13,8.919,5.248,0x45afd8);
+ }
  for(const [j,str,i] of [[0,'C I T Y   R O A D',3],[4,'COFFEE  ROASTERS',1],[9,'THE YARD',2],[10,'FRESH  BREAD',0],[12,'EAST LONDON PRESS',0]])if(works[j].w>3)shop(works[j],str,i,j%2===0);
  for(const [j,id] of [156211811,156211813,156211817,156211818,156211821,156211826,156211829,156211832].entries()){
   const e=warehouse(id,j===7?3:2,[0x985038,0xac7c53,0x804639][j%3]);

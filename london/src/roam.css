@@ -1,0 +1,72 @@
+/* City tickets are small enough to leave the counter, road and controls clear. */
+#popDock{--glow:#85faff;position:absolute;display:flex;align-items:center;gap:3px;bottom:calc(var(--edge) + 2.8rem);left:50%;transform:translateX(-50%);font:800 clamp(12px,1vw,16px) Sans;white-space:nowrap;border-radius:26px;padding:4px;background:#08101bd6;border:1px solid #e8f5ff44;box-shadow:0 5px 20px #08121a52;backdrop-filter:blur(14px)}
+#popDock[data-toy="1"]{--glow:#ff99d7}
+#popDock button{display:flex;align-items:center;gap:.44em;padding:0 1.1em;min-height:3em;border-radius:22px}#popDock button:hover{background:#e3f7ff26}
+#popDraw svg{width:1.25em;fill:var(--glow)}#popSwap{color:var(--glow)}#popFire{color:#0d1721;background:linear-gradient(90deg,var(--glow) calc(100% - var(--reload)),#a4abb9 0)}#popDock #popFire:hover{background:white}#popFire kbd{font-family:Arial,sans-serif;background:#0d1721;color:white}
+#popPip{position:absolute;left:50%;top:50%;pointer-events:none;transform:translate(-50%,-50%);display:grid;place-items:center;color:white;filter:drop-shadow(0 1px 3px #161f31)}#popPip i{background:currentColor;width:5px;height:5px;border-radius:50%;outline:1px solid #17253085}#popPip small{position:absolute;top:calc(100% + 6px);font:700 10px Mono;white-space:nowrap;opacity:0}#popPip.bonus{color:#ffe391}#popPip.bonus i{width:26px;height:26px;outline:2px solid currentColor;outline-offset:3px;background:transparent}#popPip.bonus small{opacity:1;background:#071325df;padding:4px 8px;border-radius:6px}
+.city #carBtn.steal{color:#ffe08e;border-color:#ffca6d;background:#241c13e3}.city #carBtn.steal kbd{background:#ffcf69}
+@media(pointer:fine) and (max-width:1050px){#hud.city:not(.motoring) #mapBtn>div{display:none}#popDock{font-size:11px}#popDock button{padding:0 .75em}}
+@media(pointer:fine) and (max-width:780px){#popDock{bottom:var(--edge);font-size:11px}#popDock kbd,.city:not(.motoring) #hints{display:none}#hud.city:not(.motoring) #routePin{bottom:calc(var(--edge) + 4.8em)}}
+@media(pointer:fine) and (max-width:590px){#popDock{left:calc(var(--edge) + 87px);transform:none;padding:2px;gap:0}#popDock button{padding:0 7px;min-height:32px}#popDraw svg{display:none}#hud.city #interact{bottom:calc(var(--edge) + 3.6em);font-size:12px}#hud.city:not(.motoring) #routePin{bottom:calc(var(--edge) + 4.1em);max-width:32vw;gap:.5em}#hud.city.motoring:has(#notify:not([hidden])) #routePin{display:none}}
+@media(pointer:coarse){
+ #popDock{left:var(--edge);bottom:calc(var(--edge) + clamp(90px,20vmin,151px) + 2.2em);transform:none;display:grid;font-size:12px;border:0;box-shadow:none;backdrop-filter:none;background:none;gap:6px;padding:0}#popDock button{justify-content:center;min-height:43px;background:#08101bd6;border:1px solid #e8f5ff44;padding:0 .82em}#popDock kbd{display:none}
+ #popDock #popFire{position:fixed;bottom:calc(var(--edge) + 12.7em);right:var(--edge);width:4.35em;height:4.35em;border-radius:50%;font-size:13px;background:conic-gradient(#94a2b1 var(--reload),var(--glow) 0);border:2px solid #ffffff66;box-shadow:0 3px 18px #01112080}
+ #hud:has(#popDock:not([hidden])) #notify{top:37%;font-size:11px}
+}
+@media(pointer:coarse) and (max-height:495px){
+ #popDock{display:flex;gap:4px;bottom:calc(var(--edge) + 10.3em);font-size:10.9px}#popDock button{padding:0 8px;min-height:36px}#popDock #popFire{font-size:11.58px;bottom:calc(var(--edge) + 11.7em)}
+}
+@media(pointer:coarse) and (max-height:360px){#popDock{bottom:calc(var(--edge) + 4.2em);left:calc(var(--edge) + 119px);display:grid}#popDock #popFire{bottom:calc(var(--edge) + 1.7em);right:calc(var(--edge) + 11.9em)}#hud.city:not(.motoring):has(#carBtn:not([hidden])):has(#rear:not([hidden])) #popFire{bottom:calc(var(--edge) + 7.1em);right:calc(var(--edge) + 11.3em)}}
+@media(pointer:coarse) and (max-width:590px){#hud.city.motoring:has(#notify:not([hidden])) #routePin{display:none}}
+#secondary button{min-height:32px}#secondary #aboutBtn{min-width:33px;font-size:1.17em}
+#home button:focus-visible,#modal button:focus-visible,#hud button:focus-visible{outline:3px solid var(--acid);outline-offset:3px}
+@media(pointer:coarse){.topright button.glass{min-width:38px;min-height:38px}}
+@media(pointer:coarse) and (max-width:346px){.topright{gap:4px}.topright button.glass{min-width:35px;min-height:36px}}
+#features #squareBtn small{color:#ffc380}#features #squareBtn:before{background-position:center 46%}
+#streetCard.call{border-left-color:#ffca6a;max-width:min(19rem,64vw)}#streetCard.call #streetKicker{color:#ffd186}#streetCard.call #streetHint{line-height:1.45;text-wrap:pretty}
+@media(max-width:740px) and (orientation:portrait){
+ #features{width:87vw;max-width:435px;gap:5px;display:grid;grid-template-columns:1fr 1fr;margin-top:10px}
+ #features button{width:100%;height:clamp(53px,8.9vh,83px);padding:.5em .74em}#features button span{font-size:clamp(15px,4vw,19px)}#features button small{font-size:9px;margin-top:1px}
+ .titleblock{bottom:clamp(58px,10.6vh,103px)}
+}
+@media(orientation:landscape) and (max-height:510px) and (min-width:651px){#features{grid-template-columns:1fr 1fr;gap:6px;width:min(calc(94vw - 366px),44vw,374px);left:calc(100% + .96em)}#features button{width:100%;height:clamp(54px,18.1vh,82px)}#features button span{font-size:clamp(13px,2.3vw,18px)}}
+/* Narrow embedded previews keep a full-width row below the start buttons. */
+@media(orientation:landscape) and (max-width:650px){#features{width:89.5vw;gap:5px}#features button{width:0;flex:1 1 0;height:clamp(52px,17.7vh,73px);padding:5px 6px}#features button span{font-size:clamp(11px,2.73vw,16px);letter-spacing:0}#features button small{font-size:clamp(7px,1.71vw,10px);letter-spacing:0}.titleblock{bottom:max(43px,12%)}#secondary{bottom:5px}}
+#streetCard,#routePin{position:absolute;display:grid;color:white;text-align:left;line-height:1.24;background:linear-gradient(107deg,#08151df2,#121c25cd);box-shadow:0 6px 22px #06101e38;border:1px solid #eaf5ed3b;border-radius:11px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#streetCard{left:var(--edge);top:calc(var(--edge) + 3.87em);gap:.23em;padding:.84em 1.15em .89em .95em;max-width:clamp(200px,23vw,361px);border-left:3px solid var(--acid);font-size:clamp(12px,1.04vw,17px)}
+#streetKicker{font:.79em/1.25 Mono;letter-spacing:.08em;color:var(--acid)}#streetTitle{font:800 1.22em/1.3 Sans;letter-spacing:-.03em}#streetHint{font-weight:600;font-size:.91em;color:#e3e7e5}
+#cashBar,#cashFill{height:4px;border-radius:3px;display:block;background:#ffffff36;transform-origin:0 0}#cashBar{margin-top:.39em}#cashFill{background:var(--acid)}
+#streetCard.danger{border-color:#ff675c}#streetCard.danger #streetKicker{color:#ff9281}#streetCard.danger #cashFill{background:#ff695b}
+#routePin{top:var(--edge);left:50%;transform:translateX(-50%);padding:.65em 1.17em;display:flex;gap:.98em;align-items:center;border-radius:26px;font:700 .9em Sans;max-width:37vw;min-height:39px}#pinLabel{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#pinDist{font:1em Mono;white-space:nowrap;color:var(--acid)}
+#turnDoor{display:none}.city[data-street=wanted]:before,.city[data-street=spent]:before,.city[data-street=bagging]:before{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 14vmin #ff4e45;opacity:var(--danger)}
+.city #wanted{background:linear-gradient(90deg,#111b2200,#0b141dbf 64%);border-radius:7px;min-width:9em;padding:.3em .54em .55em;font-size:clamp(13px,1.1vw,18px)}.city #wanted:after{content:'';height:3px;margin-top:.26em;background:linear-gradient(to right,#fff4 calc(100% - var(--remaining)),#ffcc65 0);border-radius:8px}.city #wanted.hot:after{background:linear-gradient(to right,#fff4 calc(100% - var(--remaining)),#f45045 0)}
+.city #interact{height:3.25em;min-width:12.42em;justify-content:center;font:800 clamp(13px,1.02vw,17px) Sans;background:linear-gradient(90deg,#fff2a1 var(--bag),#ccff76 0);border:1px solid #ecffd4;color:#0e2514;box-shadow:0 3px 16px #050d1961;touch-action:none;white-space:nowrap}.city #interact kbd{background:#193224;color:#eeffd9}.city #interact:active{transform:scale(.98)}
+.city[data-street=busted] #interact{min-width:0}.city[data-street=busted] #carBtn{display:none}.city.motoring #speedo{min-width:10em}.city.motoring #wanted{top:calc(var(--edge) + 7.75em)}
+#afterPrints{margin:1.1em 0 1.55em}#afterPrints h2{margin-bottom:.75em}#afterPrints>div{display:grid;grid-template-columns:20fr 9fr;gap:.53em}#afterPrints button{position:relative;overflow:hidden;border:1px solid #fcfbef52;border-radius:9px;padding:0;background:#172330}#afterPrints button:hover{border-color:var(--acid)}#afterPrints img{display:block;width:100%;height:auto}#afterPrints button span{position:absolute;bottom:7%;left:.65em;display:block;background:#06131adc;color:#fffbea;padding:.47em .8em;border-radius:24px;font:700 .83em Mono}#afterPrints small{display:block;font:.84em/1.45 Mono;color:#bdd1da;margin-top:.72em}
+#streetMap .mapKey{color:#b4e985;font:.9em Mono;letter-spacing:.025em;margin:5px 0 .86em}#streetMap #atlas{display:block;cursor:crosshair;width:100%;height:auto;border:1px solid #92b0c23b;border-radius:13px;background:#10222f;margin:0 auto}#streetMap p{font-size:.95em;margin:1em 0 1.2em}
+#streetMap :is(.shopPins,.placePins){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#streetMap button{border:1px solid #e2e9f140;background:#f0faff0a;display:flex;align-items:center;padding:.68em .66em;gap:.59em;border-radius:10px;text-align:left;min-height:48px}#streetMap button>i{display:grid;place-items:center;font:700 1em Mono;background:var(--hue);color:#0e191d;border-radius:50%;width:1.86em;height:1.86em;flex-shrink:0}#streetMap button>span{flex:1;display:grid;gap:.23em}#streetMap button b{font-size:.99em}#streetMap button small{color:#b7c7ce;line-height:1.3;font-size:.82em}#streetMap button small:empty{display:none}#streetMap button em{font:.85em Mono;color:var(--hue);white-space:nowrap}#streetMap button:hover,#streetMap button[aria-pressed=true]{border-color:var(--acid);background:#7abc6122}#streetMap .placePins i{display:none}#streetMap .placePins button b{font-size:.88em}
+@media(max-width:645px){#streetMap :is(.shopPins,.placePins){grid-template-columns:1fr}#routePin{top:auto;bottom:calc(var(--edge) + 4.3em);font-size:11.3px}#streetCard{top:calc(var(--edge) + 4.1em);font-size:11.5px;max-width:50vw}#hud.city #wanted{min-width:7.4em;font-size:12px;padding:.29em .31em .57em;top:calc(var(--edge) + 4em)}#hud.city.motoring #wanted{top:calc(var(--edge) + 8em)}}
+@media(pointer:coarse){
+ #streetCard{left:calc(var(--edge) + clamp(74px,15.2vmin,138px));top:calc(var(--edge) + 4.1em);font-size:clamp(11px,1.26vw,15px);max-width:34vw;padding:.59em .78em .67em .68em;border-radius:8px}
+ #hud.city:not([data-chase=busted]):has(#jumpPad[hidden]) #interact:not([hidden]){bottom:calc(var(--edge) + 7.06em);right:calc(var(--edge) + 6.25em);min-width:9.6em;font-size:13px;padding:0 .74em;max-width:46vw;height:3.42em}
+ #hud.city[data-street=busted] #interact:not([hidden]){bottom:max(7.5%,33px);right:calc(50% + 5px);min-width:0;font-size:12px}
+ #turnDoor{position:absolute;display:flex;bottom:calc(var(--edge) + 6.37em);right:var(--edge);width:4.26em;height:4.26em;color:var(--acid);background:#0b151dd6}
+ #hud.city:not(.motoring) #carBtn{right:calc(var(--edge) + 6.1em);bottom:calc(var(--edge) + 7.42em);height:4.31em;width:4.78em;font-size:.914em;justify-content:center}
+ #hud.city:not(.motoring):has(#rear:not([hidden])) #carBtn{bottom:calc(var(--edge) + 12.58em)}
+ #hud.city.motoring #rear{bottom:calc(var(--edge) + 11.54em);right:var(--edge)}
+ #hud.city.motoring #wanted{right:auto;left:var(--edge);top:calc(var(--edge) + 14.32em);min-width:8em;font-size:12px;background:#0a1a24bf;text-align:left}
+ #routePin{top:auto;bottom:calc(var(--edge) + 1.21em);max-width:33vw;padding:.68em .97em;gap:.5em;font-size:12px}
+}
+@media(pointer:coarse) and (max-width:590px){
+ #streetCard{max-width:calc(100vw - 217px);min-width:106px;top:calc(var(--edge) + 4.37em);font-size:11.2px}#streetTitle{font-size:1.13em}#streetKicker{letter-spacing:0}#hud.city #wanted{font-size:11.2px;top:calc(var(--edge) + 4.24em);max-width:27vw;min-width:0}.city #risk{font-size:9px;justify-self:end}
+ #routePin{bottom:auto;top:calc(var(--edge) + 13.7em);max-width:63vw;min-height:34px;font-size:11px}.motoring #routePin{top:calc(var(--edge) + 14.34em);left:auto;right:var(--edge);max-width:53vw;transform:none}
+ #hud.city.motoring #wanted{max-width:31vw;top:calc(var(--edge) + 14.93em)}#hud.city.motoring #streetCard{top:calc(var(--edge) + 15.4em);left:var(--edge)}
+ #hud.city[data-street=busted] #interact:not([hidden]){font-size:11.6px;padding:0 .68em}
+}
+@media(pointer:coarse) and (max-height:495px){
+ #streetCard{top:54px;max-width:27vw}#hud.city #wanted{top:54px;font-size:11px}#hud.city.motoring #wanted{top:54px;left:calc(var(--edge) + 158px);font-size:11px}
+ #routePin,.motoring #routePin{top:auto;left:50%;bottom:20px;right:auto;transform:translateX(-50%);font-size:11px;min-height:34px;max-width:34vw}
+ #turnDoor{font-size:.89em}#hud.city.motoring #rear{bottom:calc(var(--edge) + 1.2em);right:calc(var(--edge) + 9.9em)}
+ #hud.city:not(.motoring):has(#rear:not([hidden])) #carBtn{bottom:calc(var(--edge) + 2.1em);right:calc(var(--edge) + 10.94em)}
+ #hud.city:not([data-chase=busted]):has(#jumpPad[hidden]) #interact:not([hidden]){right:calc(var(--edge) + 5.58em);font-size:12.4px;bottom:calc(var(--edge) + 6.72em)}
+}

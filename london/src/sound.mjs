@@ -1,6 +1,8 @@
 // Westminster, at ear level. All clocks except the final mute fade are audio or
 // simulation clocks. No samples, worklets, global listener or scene mutations.
 const {PI, sin, cos, exp, abs, hypot, min, max} = Math;
+import {underCover,signal,streetScore,concert} from './score.mjs';
+import {inCar} from './wireless.mjs';
 const turn = 2 * PI, rate = 24000;
 const unit = x => min(1, max(0, x));
 const smooth = x => { x = unit(x); return x*x*(3-2*x); };
@@ -174,6 +176,21 @@ class Mix {
     }
   }
 
+  // A sustained pitch changes continuously with the emitter, rather than
+  // restarting a note at each frame. Uses the same fade/mute path as beds.
+  tone(key, hz, level, pan, tau=.035) {
+    if(level<.0001)return;
+    const {c,layers}=this,t=this.now;
+    let v=layers.get(key);
+    if(!v){
+      const src=c.createOscillator(),amp=gain(c,0),side=panTo(c,pan,this.bed);
+      src.frequency.value=hz;src.connect(amp).connect(side);src.start(t);
+      v={src,amp,side};layers.set(key,v);
+    }
+    v.seen=t;v.fading=false;
+    ease(v.amp.gain,level,t,tau);ease(v.src.frequency,hz,t,tau*.73);ease(v.side.pan,pan,t,.065);
+  }
+
   // One envelope per transient, including the delayed notes of a phrase.
   strike(source, output, at, level, rise, length, offset=0) {
     if (this.shots.size >= 56) return;
@@ -231,12 +248,28 @@ class Mix {
     const wait = name==='start' ? 7 : name==='bell' ? 2.8 : .13;
     if (t-(this.lastAction.get(name) ?? -100)<wait) return;
     this.lastAction.set(name,t);
+    if(signal(this,name,trip))return;
     switch (name) {
+      case 'ringing': {
+        // A double mechanical trill bouncing off the empty shop fronts.
+        const p=this.azimuth(-23-trip.who.x,-342-trip.who.z);
+        for(const at of [0,.56])for(let i=0;i<8;i++){
+          const f=i%2?1052:879,d=at+i*.043;
+          this.note(d,f,.016,.12,p);this.note(d,f*2.37,.006,.091,p);
+        }
+        break;
+      }
+      case 'handset': {
+        this.brush(0,461,1.2,.23,.001,.088,.08,256);
+        this.note(.046,438,.023,.224);this.note(.049,351,.023,.235);
+        this.note(.4,948,.021,.134);break;
+      }
       case 'start': {
         this.locate();
         // Make space for the opening quarter rather than raising its level.
         ease(this.bed.gain,.72,t,.09); ease(this.bed.gain,1,t+3.17,.63);
-        if (trip.lost) this.bell(.2,222,.126);
+        if (trip.city&&trip.weather===4) this.bell(.08,196,.094);
+        else if (trip.lost) this.bell(.2,222,.126);
         else if (trip.area) this.note(.07,493.88,.026,.39);
         else [415.3,369.99,329.63,246.94].forEach((hz,i) => this.bell(.16+i*.88,hz,.165));
         this.next.toll = trip.time+57+this.rand()*38;
@@ -254,6 +287,14 @@ class Mix {
       case 'board':
         this.brush(0,134,.8,.68,.026,.42,-.18,71);
         this.brush(.09,712,.76,.21,.12,.76,.51,1640); break;
+      case 'deck':
+        this.brush(0,155,1.2,.48,.004,.193,-.24,66);this.note(.014,97,.073,.194,-.21,41);
+        this.brush(.06,1515,.94,.22,.045,.52,.27,454);break;
+      case 'arc':
+        this.brush(0,1186,.8,.124,.177,.478,-.43,611);this.brush(.246,316,.81,.15,.08,.313,.39,770);break;
+      case 'catch':
+        this.brush(0,203,1.4,.64,.003,.13,.36,91);this.note(.012,798,.039,.18,.27,698);
+        this.note(.021,1711,.014,.16,.41,1604);this.brush(.051,1407,1.2,.161,.003,.17,.29,795);break;
       case 'bus': case 'stepOff':
         this.brush(.018,2800,.75,.114,.05,.58,-.56,690);
         this.brush(.23,203,1.4,.4,.01,.18,-.41);
@@ -266,7 +307,7 @@ class Mix {
         for(const [i,f] of [659.25,830.61,987.77].entries())this.note(i*.074,f,.034,.41,-.06);
         this.brush(.038,1661,1.62,.087,.018,.16,.32,3210);break;
       case 'gate': {
-        const f = [493.88,554.37,659.25,739.99][((trip.gate || 1)-1)%4];
+        const f = [493.88,554.37,659.25,739.99][((trip.take?.leg||trip.gate||1)-1)%4];
         this.note(0,f,.052,.42); this.note(.029,f*2.006,.018,.23,.17);
         break;
       }
@@ -284,10 +325,12 @@ class Mix {
   foot(trip, wet) {
     // The camera rides sin(step). One contact per trough, not per half-cycle.
     const n = stepIndex(trip.step), v = trip.who.speed;
-    if (this.step !== undefined && n>this.step && v>.23 && !trip.riding && !trip.boating && !trip.photo) {
+    if (this.step !== undefined && n>this.step && v>.23 && !trip.who.jump?.air && !trip.riding && !trip.boating && !trip.driving && !trip.photo) {
       const rand = this.rand, side = (n%2 ? .17 : -.17), run = unit((v-2)/3.8);
       const weight = (.81+.29*rand()+.32*run)*(.55+.45*unit(v/1.6));
-      const heel = (trip.lost ? 176 : 119) + 31*rand();
+      const boards=trip.area==='crystal'&&trip.who.z<62;
+      const heel = (boards?232:trip.lost ? 176 : 119) + 31*rand();
+      if(boards){this.note(.016,343,.019*weight,.146,side,277);this.brush(.028,436,4,.107*weight,.004,.11,side,173)}
       this.brush(0,heel,1.05,.47*weight,.006,.157,side,86);
       this.note(0,heel,.027*weight,.085,side,58);
       this.brush(.043-run*.015,764+rand()*470,1.12,.165*weight,.011,.142,side,437);
@@ -306,7 +349,7 @@ class Mix {
     // Keep only two foreground tyre tracks and one freewheel. Favour cars
     // already voiced so crossing lanes don't continually exchange channels.
     for (const v of this.world.traffic?.vehicles || []) {
-      if (trip.riding && v===trip.bus) continue;
+      if (v.visible===false || trip.riding && v===trip.bus) continue;
       const dx = v.x-x, dz = v.z-z, d2 = dx*dx+dz*dz;
       if (!(d2<54*54)) continue;
       const bus = v.type==='bus', d = Math.sqrt(d2);
@@ -429,6 +472,27 @@ class Mix {
     }
   }
 
+  arcade(x,z,t,level){
+    const p=this.azimuth(-33-x,-361-z);
+    this.layer('shutters',231+Math.sin(t*.71)*9,3.2,.044*level,p,.44);
+    if(this.due('videoLibrary',5.22,6.74)){
+      // A slow, original four-chord figure leaking through a shutter. No
+      // audio samples; a detuned fourth harmonic lends a little tape drift.
+      const c=this.chord=(this.chord??-1)+1;
+      const chord=[[0,7,10,14],[5,12,15,19],[2,9,14,17],[-3,4,9,14]][c%4];
+      for(const [j,n] of chord.entries()){
+        const f=146.832*2**(n/12),at=[0,.28,.82,1.69][j];
+        this.note(at,f,.017*level,4.61,p,f*.998,.53);
+        this.note(at+.08,4.01*f,.0042*level,2.35,-p,f*3.985,.27);
+      }
+    }
+    const glow=1/(1+.094*((x+12)**2+(z+344)**2));
+    if(glow>.035&&this.due('brazier',.19,1.1)){
+      const pan=this.azimuth(-12-x,-344-z);
+      this.brush(.01,1870,2.4,.13*glow,.002,.062,pan,544);
+      this.brush(.078,2891,2,.067*glow,.008,.217,pan,1211);
+    }
+  }
   neighbourhood(key,t,x,z,shower){
     if(key==='hill'){
       // Open air: the traffic is distant, with a gust in the tree crowns and
@@ -496,7 +560,8 @@ class Mix {
     }
     if (paused) return;
     this.changeEra(trip);
-    this.foot(trip,selection.wet);
+    const indoor=underCover(trip),palace=trip.area==='crystal';
+    this.foot(trip,selection.wet*(1-indoor));
     if (now-this.lastUpdate < .048) return;
     const elapsed = this.lastUpdate<0 ? .05 : max(.01,now-this.lastUpdate);
     this.lastUpdate = now;
@@ -505,18 +570,24 @@ class Mix {
     this.locate();
     const river = trip.area ? 0 : boating ? 1 : lost ? .88 : smooth((x+46)/99)*smooth((406-x)/103);
     const arch = boating ? smooth((25-abs(trip.launch.z))/14) : 0;
-    const open = (riding?.33:1)*(1-arch*.64);
+    const open = (riding?.33:1)*(1-arch*.64)*(1-indoor*.84);
     const gust = (.5+.5*sin(.61*t+1.8*sin(.17*t)))**2;
     const swell = .5+.5*sin(1.414*t+sin(.61*t)+.74*sin(.39*t));
-    ease(this.room,.13+.76*arch+(lost?.26:0)+(riding?.09:0),now,.12);
+    ease(this.room,.13+.76*arch+(lost?.26:0)+(riding?.09:0)+indoor*(palace?.534:.145),now,.12);
     this.layer('air',179+132*gust,.73,open*(.058+gust*.071+shower*.069),.51*sin(.35*t),.35);
     this.layer('breath',714+210*gust,.82,open*gust*(.025+.038*shower),-.55,.25);
-    if (!lost) {
-      const city = (1-.42*night)*(trip.area==='hill'?.28:boating?.25:riding?.39:1);
-      if(trip.area)this.neighbourhood(trip.area,t,x,z,shower);
+    if(palace)concert(this,trip,x,z,indoor);
+    else if (!lost) {
+      const precinct=trip.city&&!trip.driving?Math.min(1,Math.max(0,1.83-Math.hypot((x+17.5)/24,(z+349)/28))):0;
+      if(precinct>0&&trip.city.phase==='idle')this.arcade(x,z,t,precinct);
+      const city = (1-.42*night)*(trip.area==='hill'?.28:boating?.25:riding?.39:1)*(1-.87*indoor)*(1-.75*precinct);
+      if(trip.area==='old'||trip.city)streetScore(this,trip,indoor);else this.inShop=false;
+      if(trip.area&&indoor<.47)this.neighbourhood(trip.area,t,x,z,shower);
       this.layer('london',97+15*sin(.27*t),.87,city*(.155+.035*sin(.46*t)),.07,.39);
       this.traffic(trip,wet,city,elapsed);
     } else this.market(t);
+    if(trip.motor?.active)inCar(this,trip,wet);
+    else this.previousGear=undefined;
     if (riding || boating) this.ride(trip,max(.01,t-this.lastTime));
     else this.prevSpeed = undefined;
     // Turn towards the embankment and the foreground wash follows. On the
@@ -527,8 +598,19 @@ class Mix {
     if(trip.passage){
       this.layer('racingwater',392+124*surge,.82,.16+surge*.44,.11*sin(t*2.1),.24);
       this.layer('starlings',84,.91,.16+surge*.34,-.39*sin(t),.31);
-      if(this.due('gunwale',.7,1.6))this.note(.018,128+10*sin(t),.03,.28,sin(2*t)*.63,84);
-    }
+      // A wooden knock and the two blade entries belong to the actual stroke,
+      // not a timer. In the arch the sculls are folded and this pair goes quiet.
+      const wet=trip.passage.stroke>.38;
+      if(wet&&!this.dipping){
+        this.note(.013,126+7*sin(t),.034,.25,this.rz*.34,83);
+        for(const side of [-1,1]){
+          const p=this.rz*side*.71,delay=side<0?.019:.053;
+          this.brush(delay,574+118*side,1.14,.131,.063,.49,p,1622);
+          this.brush(delay+.63,1610,.97,.063,.046,.44,p,630);
+        }
+      }
+      this.dipping=wet;
+    }else this.dipping=false;
     this.layer('tide',lost?116:228,.77,tide*(.086+.076*swell),bank-.37,.29);
     this.layer('foam',563+297*swell,.91,tide*(.036+.04*(1-swell)),bank+.47,.19);
     if (tide>.2 && this.due('lap',1.5,4.3)) {
@@ -577,12 +659,13 @@ export async function mixPrint(frames,fps){
     Object.assign(world,{camera:f.camera,selection:f.selection,trip:{...f.trip,bus:agents.get(f.trip.busID)},traffic:{vehicles}});
   };
   use(frames[0]);const mix=new Mix(audio,world);
-  mix.master.gain.setValueAtTime(.91,0);mix.master.gain.setValueAtTime(.91,Math.max(.002,n/fps-.39));mix.master.gain.linearRampToValueAtTime(0,n/fps-.003);
-  if(frames[0].cue)mix.action(frames[0].cue);mix.tick(1/fps);
+  mix.master.gain.setValueAtTime(.91,0);mix.master.gain.setValueAtTime(.91,Math.max(.002,n/fps-1.21));mix.master.gain.linearRampToValueAtTime(0,n/fps-.003);
+  const play=f=>{for(const name of f.cues||[])mix.action(name);mix.tick(1/fps)};
+  play(frames[0]);
   const stops=Array.from({length:n-1},(_,i)=>audio.suspend((i+1)/fps));
   const rendering=audio.startRendering();
   for(let i=1;i<n;i++){
-    await stops[i-1];const f=frames[i];use(f);if(f.cue)mix.action(f.cue);mix.tick(1/fps);await audio.resume();
+    await stops[i-1];const f=frames[i];use(f);play(f);await audio.resume();
   }
   const buffer=await rendering,l=buffer.getChannelData(0),r=buffer.getChannelData(1),pcm=new Int16Array(total*2);let peak=0,sum=0;
   for(let i=0;i<total;i++){

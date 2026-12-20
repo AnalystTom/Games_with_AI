@@ -48,8 +48,19 @@ Object.assign(player,{x:0,z:0,speed:0});
 const peds=Array.from({length:80},(_,i)=>({...player,x:(i%10-4.5)*.83,z:-Math.floor(i/10)*1.18,speed:1.42}));
 for(const n of [20,80]){
   tick(.016,peds.slice(0,n));let draws=0,tris=0;
-  s.traverseVisible(m=>{if(!m.isMesh)return;draws++;tris+=m.geometry.index.count/3*(m.isInstancedMesh?m.count:1)});
-  console.log(n,'pedestrians plus hero:',draws,'draws',tris,'triangles');assert.equal(draws,n+2);assert(tris<200000);
+  let rigged=0;
+  s.traverseVisible(m=>{
+    if(!m.isMesh)return;
+    const instances=m.isInstancedMesh?m.count:1;
+    const vertices=m.geometry.index?.count??m.geometry.attributes.position.count;
+    assert(Number.isFinite(vertices)&&vertices>0&&vertices%3===0);
+    if(m.isSkinnedMesh)rigged++;
+    draws++;tris+=vertices/3*instances;
+  });
+  // The Westminster cast leases 48 visible slots. Shadows and the phones
+  // are extra batches, not actors, and some props have unindexed triangles.
+  console.log(n,'pedestrians plus hero:',rigged,'actors',draws,'draws',tris,'triangles');
+  assert.equal(rigged,1+Math.min(48,n));assert(draws<=rigged+5);assert(tris<200000);
 }
 player.visible=false;tick(.016,[{...player,visible:true,z:25},{...player,visible:true,z:-150}]);
 s.traverseVisible(m=>assert(!m.isMesh,'hidden player/cull left a visible mesh'));

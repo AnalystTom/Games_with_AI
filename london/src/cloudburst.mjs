@@ -18,7 +18,7 @@ function catchment(district) {
     const row=rows[i].sort((a,b)=>a-b);
     const at=x=>i*n+Math.max(0,Math.min(n,Math.round(x+384)));
     for(let j=1;j<row.length;j+=2) map.fill(100,at(row[j-1]),at(row[j]));
-    if(river)map.fill(255,at(bank(river[0],i-511.5)),at(bank(river[1],i-511.5)));
+    if(river?.length===2)map.fill(255,at(bank(river[0],i-511.5)),at(bank(river[1],i-511.5)));
     if(district?.key==='hill'&&Math.abs(i-512)<255){
       for(let j=120;j<648;j++)map[i*n+j]=Math.round(8*Math.max(0,Math.min(31.875,district.ground(j-383.5,i-511.5))));
     }
@@ -83,7 +83,10 @@ vec3 surface(vec2 p){
   }
   if(outerMap>.5){
     float field=texture2D(basin,(p+vec2(384.,512.))/1024.).r;
-    return vec3(outerMap>1.5?field*(255./8.):field>.2?-.137:0.,0.,1.);
+    float cover=1.;
+    if(outerMap>3.5)cover=smoothstep(62.13,62.44,z);
+    else if(outerMap>2.5)cover=smoothstep(0.,.27,max(abs(x+57.5)-6.61,abs(z+52.73)-5.29));
+    return vec3(outerMap>1.5&&outerMap<2.5?field*(255./8.):field>.2?-.137:0.,0.,cover);
   }
   if(Z<13.4 && x>34. && x<322.) return vec3(Z<8.86?-.14:0.,0.,1.);
   if(x>=285. && x<291. && abs(z-60.)<10.48) return vec3(-7.53,0.,1.);
@@ -339,7 +342,7 @@ export function buildCloudburst(scene,ctx) {
     if(!group.visible)return;
     if(!u.basin.value||survey!==ctx.district){
       u.basin.value?.dispose();survey=ctx.district;u.basin.value=catchment(survey);
-      u.outerMap.value=survey?.key==='hill'?2:survey?.key?1:0;
+      u.outerMap.value=survey?.key==='hill'?2:survey?.key==='old'?3:survey?.key==='crystal'?4:survey?.key?1:0;
     }
     u.t.value=time;u.rain.value=shower;u.night.value=night;u.old.value=era?1:0;
     u.aboard.value=aboard?1:0;

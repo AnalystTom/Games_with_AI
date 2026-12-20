@@ -1,6 +1,6 @@
 # London Day One — people / asset provenance
 
-The three runtime resources are `people-kit.bin` (indexed, skinned parts), `peopleWardrobe.webp` (sRGB wardrobe, faces, hair and shoes with cutout coverage), and `peopleFolds.webp` (linear tangent-space detail). No runtime requests or extra loaders. All bodies, clothing and animation are civilian.
+The three base resources are `people-kit.bin` (indexed, skinned parts), `peopleWardrobe.webp` (sRGB wardrobe, faces, hair and shoes with cutout coverage), and `peopleFolds.webp` (linear tangent-space detail). No runtime requests or extra loaders. `iconsA.mjs`, `iconsB.mjs` and `nightCast.mjs` add original procedural costume, face, uniform and accessory geometry. The six `player-*.webp` portraits are renders of those in-game characters. The five historical personalities are fictional caricatures, not photos, scans or voice performances.
 
 ## Source assets — CC0 1.0 Universal
 

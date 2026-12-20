@@ -1,11 +1,12 @@
 import * as T from 'three';
+import {rotation as yaw,baseX,baseZ,pontoons} from './waterloo.mjs';
 
 // Survey: © OpenStreetMap contributors (ODbL), ways 4373995, 315860437,
 // 204068874, 153273222, 204068877. Dimensions in metres. In the Eye's local
 // coordinates X is the spindle (landward), Z points up-river towards the bridge.
 const PI = Math.PI, TAU = 2 * PI, {sin,cos,hypot} = Math;
-const yaw = .07286, hub = 69.6, orbit = 64.45;
-const eyePlan = (x,z) => [323+x*cos(yaw)-z*sin(yaw), -283+x*sin(yaw)+z*cos(yaw)];
+const hub = 69.6, orbit = 64.45;
+const eyePlan = (x,z) => [baseX+x*cos(yaw)-z*sin(yaw),baseZ+x*sin(yaw)+z*cos(yaw)];
 const eyeBox = (x,z,w,d) => [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>eyePlan(x+a*w/2,z+b*d/2));
 const arc = (a,r=30.4) => [330.68+r*cos(a), -138.36+r*sin(a)];
 const steps = 15, sweep = 1.09;
@@ -726,7 +727,7 @@ function countyHall(root,m,ranges){
 const wheelPt=(x,r,a)=>[x,r*cos(a),r*sin(a)];
 function wheel(root,m,ranges){
   const base=new T.Group(),ring=new T.Group();
-  base.name='London Eye / A frame';base.position.set(323,0,-283);base.rotation.y=-yaw;
+  base.name='London Eye / A frame';base.position.set(baseX,0,baseZ);base.rotation.y=-yaw;
   ring.position.y=hub;ring.name='London Eye / rotor';base.add(ring);root.add(base);
   const frame=new Batch(m.frame), truss=new Batch(m.rim), led=new Batch(m.led);
   const ropes=new Wires(m.wire),guy=new Wires(m.wire),near=new Batch(m.shell),ironwork=new Batch(m.pier);
@@ -1046,7 +1047,7 @@ function landing(base,m,ranges){
   rail([-8.6,0,-30.96],[-8.6,0,30.96],34);
   for(const k of both)rail([-8.6,0,k*31],[13.1,0,k*31],12);
   // Floating pier and the narrow upstream mooring dolphin.
-  for(const [x,z,w,d] of [[-50.88,-3.96,10.11,92.81],[-47.05,71.3,3.44,39.6],[-48.8,46.53,5.82,12.37]]){
+  for(const [x,z,w,d] of pontoons){
     box(x,-7.51,z,w,1.84,d,0x292d33);box(x,-6.53,z,w+.19,.22,d+.19,0xbeb5a7);
     box(x,-6.89,z,w+.29,.15,d+.25,0xa19b92);
     for(const k of both){

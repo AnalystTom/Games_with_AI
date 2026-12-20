@@ -1,11 +1,11 @@
 import * as T from 'three';
 const v=new T.Vector3();
 export function makeUniforms(){
- const raw={sky:null,clouds:null,roadMirror:null,riverMirror:null,wet:.56,night:0,westminster:1,time:0,shower:0,day:0,burst:0,roadVP:new T.Matrix4(),riverVP:new T.Matrix4(),mirror:0,sun:new T.Vector3(-.914,.257,.32).normalize(),airColour:new T.Color(0xd5d0c9),sunLight:new T.Color(1,.85,.53),skyLight:new T.Color(1,1,1)};
+ const raw={sky:null,clouds:null,roadMirror:null,riverMirror:null,wet:.56,night:0,westminster:1,oldStreet:0,historic:0,embers:0,joined:0,time:0,shower:0,day:0,burst:0,roadVP:new T.Matrix4(),riverVP:new T.Matrix4(),mirror:0,sun:new T.Vector3(-.914,.257,.32).normalize(),airColour:new T.Color(0xd5d0c9),sunLight:new T.Color(1,.85,.53),skyLight:new T.Color(1,1,1)};
  return Object.fromEntries(Object.entries(raw).map(([k,value])=>[k,{value}]));
 }
 const general=`
-uniform float night,wet,time,day,shower,burst,mirror;
+uniform float night,wet,time,day,shower,burst,mirror,embers,joined;
 uniform vec3 sun,airColour,sunLight,skyLight;
 uniform sampler2D sky,clouds;
 float hash2(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
@@ -32,6 +32,22 @@ vec3 skyAt(vec3 d){
  col=mix(col,(.192+high*.597)*vec3(.633,.722,.897)*(.8-.6*night+burst*2.),shower);
  vec3 aureole=mix(vec3(1.,.403,.078),vec3(1.,.91,.75),day);
  col+=aureole*(.297*pow(alignment,8.)+.772*pow(alignment,71.)+3.594*pow(alignment,396.)+12.*pow(alignment,3683.)+29.*smoothstep(.999939,.999969,alignment))*(1.-shower)*(1.-night);
+ // After closing: a last strip of sun under the storm shelf, through two
+ // layers of real cloud texture. It colours both puddles and the river.
+ if(embers>.001){
+   vec3 crimson=vec3(.927,.127,.016),violet=vec3(.066,.016,.032);
+   float belly=dot(low,vec3(.24,.57,.19));
+   float strata=clamp(high.r*.85+belly*.62,0.,1.);
+   float roof=smoothstep(.064,.78,d.y+strata*.166);
+   float centre=dot(d,normalize(vec3(-.06,.19,-1.)));
+   float slit=exp(-7.12*abs(d.y-.153));
+   vec3 cloud=mix(crimson,violet,roof)*(.29+.97*strata);
+   cloud+=vec3(.755,.163,.029)*slit*(.37+.55*max(0.,centre));
+   cloud+=vec3(1.,.47,.125)*pow(max(0.,centre),31.)*(.059+.489*strata);
+   cloud+=vec3(.013,.009,.018)+min(high*vec3(.069,.032,.014),.19);
+   cloud*=mix(.62,1.07,smoothstep(.09,.54,strata));
+   col=mix(col,cloud,embers);
+ }
  return mix(airColour,col,smoothstep(-.092,.082,d.y));
 }`;
 export function environment(scene,ctx){
@@ -50,14 +66,16 @@ export function environment(scene,ctx){
  scene.add(hemi,sun,sun.target);scene.fog=new T.FogExp2(0xc7ced4,.00123);
  const c=(a)=>new T.Color(a),dir=new T.Vector3(),anchor=new T.Vector3();
  let lastTime=-Infinity;
- function update({time,night,day,shower,wet,camera,burst=0,wide=false,era=false,place=null}){
-  u.westminster.value=place?0:1;
+ function update({time,night,day,shower,wet,camera,burst=0,wide=false,era=false,place=null,embers=0,roam=false}){
+  u.embers.value=embers;u.joined.value=roam?1:0;
+  u.westminster.value=place?0:1;u.historic.value=era?1:0;u.oldStreet.value=place==='old'?1:0;
   for(let k of Object.keys({time,night,day,shower,wet,burst}))u[k].value=({time,night,day,shower,wet,burst})[k];
-  if(place==='oxford')dir.set(-.741+.45*day,.143+.121*day,.645+.263*day);
+  if(place==='crystal')dir.set(-.84+.911*day,.435+.556*day,.315+.217*day);
+  else if(place==='oxford')dir.set(-.741+.45*day,.143+.121*day,.645+.263*day);
   else if(place==='hill')dir.set(-.981+.636*day,.142+.718*day,.127+.485*day);
   else dir.set(-.934+.622*day,.287+.523*day,.426+.219*day);
   dir.lerp(v.set(.532,.526,-.793),night).normalize();u.sun.value.copy(dir);
-  let far=wide||camera.position.y>21;let radius=far?285:era?53:ctx.compact?66:96;
+  let far=wide||camera.position.y>21;let radius=far?285:place==='crystal'?(ctx.compact?32:43):era?53:ctx.compact?66:96;
   const eye=camera.position;camera.getWorldDirection(v);anchor.copy(eye).addScaledVector(v,far?119:radius*.466);anchor.y=far?32:place==='hill'?eye.y:6;
   const tex=radius*2/sun.shadow.mapSize.x;
   // Snap in light-space, not world XY, to suppress crawling shadows on the pavement.
@@ -75,6 +93,22 @@ export function environment(scene,ctx){
   if(era){hemi.intensity+=night*.131;scene.environmentIntensity+=night*.115;}
   scene.fog.color.copy(c(0xcbb9ae)).lerp(c(0xa1c8ed),day).lerp(c(0x889eb4),shower).lerp(c(0x27304c),night).multiplyScalar(1+burst*.744);
   scene.fog.density=place==='hill'?.00048+shower*.0006+night*.000075:(.000743+shower*.001267+.00059*night)*(far?.957:1);
+  if(era)scene.fog.density+=.00069;
+  if(embers>0){
+   scene.fog.color.lerp(c(0x9c4845),embers);scene.fog.density+=.00254*embers;
+   hemi.color.lerp(c(0xc1b1d3),embers);hemi.groundColor.lerp(c(0xe98a63),embers);
+   sun.color.lerp(c(0xff9e5b),embers);hemi.intensity+=.036*embers;
+  }
+  if(place==='crystal'){
+   const indoor=T.MathUtils.clamp((64.34-eye.z)/5.48,0,1),veil=indoor*(1.-shower);
+   scene.fog.density=.0053-.00141*indoor+shower*.0017;
+   scene.fog.color.copy(c(0xe2dacf)).lerp(c(0xc4d3dd),day).lerp(c(0x9faeb7),shower);
+   hemi.color.copy(c(0xfff7ef)).lerp(c(0xd3e9ff),day);
+   hemi.intensity=1.25+shower*.16+.489*veil;hemi.groundColor.setHex(0xe5cca3);
+   sun.color.lerp(c(0xfff4df),.51*veil);
+   scene.environmentIntensity=.394+.056*veil;
+   sun.intensity=(3.86+day*.58)*(1.-.969*shower)*(1.-.424*indoor);
+  }
   if(place==='oxford'){
     hemi.groundColor.lerp(c(0xffbd84),night*.75);
     hemi.intensity+=.23*night;
@@ -94,7 +128,7 @@ function groundMaterial(ctx,name,n,kind){
  material.onBeforeCompile=sh=>{
   Object.assign(sh.uniforms,ctx.u,{grainMap:{value:albedo},grainFine:{value:fine}});
   sh.vertexShader='varying vec3 pavement;\n'+sh.vertexShader.replace('#include <worldpos_vertex>',`#include <worldpos_vertex>\n pavement=(modelMatrix*vec4(transformed,1.)).xyz;`);
-  sh.fragmentShader=general+`\nuniform sampler2D grainMap,grainFine,roadMirror;uniform float westminster;uniform mat4 roadVP;varying vec3 pavement;\n`+sh.fragmentShader;
+  sh.fragmentShader=general+`\nuniform sampler2D grainMap,grainFine,roadMirror;uniform float westminster,oldStreet;uniform mat4 roadVP;varying vec3 pavement;\n`+sh.fragmentShader;
   sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    vec3 P=pavement;vec2 q=vec2(P.x,-P.z);vec2 tc=q/${n.toFixed(2)};
    vec3 skin=texture2D(grainMap,tc).rgb;
@@ -115,6 +149,23 @@ function groundMaterial(ctx,name,n,kind){
    ${kind===0?`float tyre=abs(mod(q.y+1.6,3.2)-1.6);
     skin*=.941+.343*smoothstep(.041,.561,abs(tyre-.792));skin*=vec3(.811,.872,.974);
     float seam2=smoothstep(.022,.081,abs(mod(q.x+.01*spots.b,7.9)-4.613));skin*=.862+.138*seam2;`:kind===1?`skin*=vec3(1.051,1.034,1.078)*(.793+.327*relief.b);skin*=1.-.126*grout;`:`skin*=.667+macro.b*.475;damp=.0;pool=.0;`}
+   ${kind===1?`bool court=joined>.5&&P.x>-39.005&&P.x<4.005&&P.z>-376.89&&P.z<-323.002;
+    if(court){
+     // 18-inch quarry tiles, mismatched municipal repairs, dark pointing
+     // and a pair of red-brown lines running through the arcade entrance.
+     vec2 grid=(q-vec2(-17.5,323.))/.4572,cell=floor(grid),toEdge=.5-abs(fract(grid)-.5);
+     float rem=hash2(cell+.22),even=mod(cell.x+cell.y,2.);
+     float line=min(toEdge.x,toEdge.y),aa=clamp(length(fwidth(grid))*.35,.006,.37);
+     grout=1.-smoothstep(.006,.014+aa,line);
+     vec2 band=abs(abs(q-vec2(-17.5,349.94))-vec2(15.086,20.57));
+     float trim=1.-smoothstep(.191,.232,min(band.x,band.y));
+     vec3 base=mix(vec3(.265,.222,.198),vec3(.156,.146,.138),smoothstep(.71,.87,rem));
+     base=mix(base,vec3(.295,.077,.035),.93*trim);
+     skin=base*(.66+even*.097+rem*.255+macro.b*.39)*(.745+.58*relief.b)*(1.-.72*grout);
+     basins+=.046*rem-.035*grout;
+     pool=smoothstep(.534,.79,basins+.194*wet)*smoothstep(.003,.71,wet);
+     damp=clamp(.24*wet+.21*gravel*wet+.734*pool-.49*grout,0.,1.);
+    }`:''}
    diffuseColor.rgb*=skin*(aggregate*(1.-.378*damp));
   `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
     roughnessFactor=mix(${kind===2?'.943':'.722'},.074,damp);`)
@@ -122,6 +173,10 @@ function groundMaterial(ctx,name,n,kind){
      vec2 bumps=relief.rg-.5;
      bumps*=(${kind===0?'.94':'.85'}-.748*damp);
      bumps+=vec2(macro.b-.5,spots.b-.5)*.026*pool;
+     ${kind===1?`if(court){
+       vec2 cell=floor((q-vec2(-17.5,323.))/.4572);
+       bumps=bumps*.317+(vec2(hash2(cell),hash2(cell+4.))-.5)*.013;
+     }`:''}
      vec2 droplet=fract(q*2.5)-.5;float rho=length(droplet);
      float t0=fract(time*1.086+hash2(floor(q*2.5))*8.71);float ring=rho-t0*.69;
      bumps+=pool*shower*.14*exp(-abs(ring)*48.)*droplet*cos(ring*173.)*(1.-t0);
@@ -131,10 +186,34 @@ function groundMaterial(ctx,name,n,kind){
       float angle=1.-max(.0,dot(normal,normalize(vViewPosition)));float gloss=.046+.816*pow(clamp(angle,.0,1.),4.3);
       vec4 uvw=roadVP*vec4(P,1.);vec2 uvv=uvw.xy/uvw.w*.5+.5;
       vec2 skew=bumps*vec2(.299,.487)+vec2(relief.b-.5,macro.b-.5)*(.003+.009*roughnessFactor);
-      float mip=roughnessFactor*roughnessFactor*7.7+.214;
+      vec2 shopUV=P.xz+vec2(57.5,47.45);
+      float street=oldStreet*(1.-smoothstep(19.,26.,length(shopUV)));
+      skew+=street*(spots.rg-.5)*vec2(.024,.068)*wet;
+      float mip=roughnessFactor*roughnessFactor*7.7+.214+street*(.59+.7*grout);
       vec3 reflections=textureLod(roadMirror,clamp(uvv+skew,.003,.997),mip).rgb;
       float w=gloss*clamp(.083+damp*.874,.0,1.)*mix(.68+.32*pool,1.,westminster);
       outgoingLight=mix(outgoingLight,reflections,w*${kind===2?'0.0':'1.0'});
+      ${kind===1?`if(court){
+       vec2 p=P.xz+vec2(17.5,376.88);
+       float edge=21.5-abs(p.x);
+       float under=1./(1.+.136*edge*edge+.038*sqr(mod(p.y+1.,7.82)-3.91));
+       float wash=1./(1.+.076*p.y*p.y);
+       vec3 shop=mix(vec3(.56,.091,.035),vec3(.071,.285,.576),.5+.5*cos(.3*p.y+.1*p.x));
+       outgoingLight+=night*(.104+skin*.689)*(shop*under+vec3(.592,.196,.067)*wash);
+      }`:''}
+      // Window and set light fall on the actual grain, faintly interrupted
+      // by the porch pillars. Use no extra shadow passes for the night unit.
+      if(street>.001&&shopUV.y>-.27){
+       float s=shopUV.y;
+       float cone=1.-smoothstep(5.65+s*.16,6.13+s*.51,abs(shopUV.x));
+       float mullion=smoothstep(.06,.13+max(0.,s)*.14,abs(mod(shopUV.x+1.33,2.66)-1.33));
+       float display=cone*(.44+.56*mullion)/(1.+s*s*.211);
+       vec2 ramp=(shopUV-vec2(12.1,7.19))*vec2(.178,.333);
+       vec2 cafe=(shopUV-vec2(14.84,15.57));
+       float warm=exp(-.67*pow(abs(length(cafe)-4.391),2.));
+       vec3 add=vec3(.413,.229,.077)*(display+warm*.472)+vec3(.154,.208,.273)*exp(-dot(ramp,ramp));
+       outgoingLight+=street*night*add*(skin*1.28+.052)*(1.-.32*damp);
+      }
       float arc=length(vec2(mod(P.x-13.5,41.)-20.5,abs(P.z)-12.78));
       if(westminster>.5&&P.x>34.&&P.x<322.&&abs(P.z)<14.)outgoingLight+=night*vec3(.321,.147,.037)*(1.32*skin+.096)/(1.+.157*arc*arc);
      }
@@ -147,8 +226,10 @@ export function thames(scene,ctx){
  const waves=ctx.tex('grassN');waves.colorSpace=T.NoColorSpace;waves.wrapS=waves.wrapT=T.RepeatWrapping;
  const uniforms={...ctx.u,waves:{value:waves}};
  const m=new T.ShaderMaterial({uniforms,side:T.DoubleSide,vertexShader:`varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
- fragmentShader:general+`varying vec3 p;uniform mat4 riverVP;uniform sampler2D riverMirror,waves;
+ fragmentShader:general+`varying vec3 p;uniform mat4 riverVP;uniform sampler2D riverMirror,waves;uniform float historic;
  vec2 swell(vec2 q){
+   // Break up the crossed wave trains at aerial scale.
+   q+=1.7*(texture2D(waves,q*.0083+vec2(time*.00052,0.)).rg-.5);
    vec2 unit=vec2(.913,.192);
    float t=time*.632;
    vec2 w=vec2(cos(dot(q,unit)*2.847+t),cos(dot(q,unit.yx)*1.73+t*1.214));
@@ -172,8 +253,9 @@ export function thames(scene,ctx){
   waterSky=mix(waterSky,airColour*.723,edge);
   float a=.162+.772*pow(1.-max(0.,dot(V,n)),3.28);
   float light=1.-.74*(1.-smoothstep(7.,25.,abs(p.z)));
-  vec3 mud=vec3(.057,.093,.094)*(.44+.73*light)*(1.-night*.864);
-  vec3 col=mix(mud,waterSky,a);
+  vec3 mud=mix(vec3(.057,.093,.094),vec3(.088,.078,.055),historic)*(.44+.73*light)*(1.-night*.864);
+  waterSky*=mix(vec3(1.),vec3(.817,.743,.627),historic);
+  vec3 col=mix(mud,waterSky,a*(1.-.115*historic));
   float spec=pow(max(0.,dot(R,sun)),921.)*3.74+pow(max(0.,dot(R,sun)),80.)*.25;
   col+=sunLight*spec*light*(.91-.816*night);
   gl_FragColor=vec4(mix(col,airColour,1.-exp(-d*d*.0000011)),1.);

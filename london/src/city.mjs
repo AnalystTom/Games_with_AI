@@ -49,11 +49,14 @@ export class District{
    const p=ob.ring;if(inside(x,z,p))return true;
    for(let i=0,j=p.length-1;i<p.length;j=i++)if(distanceEdge(x,z,...p[i],...p[j])<r)return true;
   }
-  for(let i=0;i<this.blockers.length;i++){const b=this.blockers[i];if((x-b[0])**2+(z-b[1])**2<(b[2]+r)**2)return true;}
+  const posts=this.nearPosts(x,z);
+  for(let i=0;i<posts.length;i++){const b=posts[i];if((x-b[0])**2+(z-b[1])**2<(b[2]+r)**2)return true;}
   return false;
  }
+ nearPosts(x,z){return this.blockers}
  valid(x,z,r=.27){
-  if(z>335||z< -410||x< -312||x>498)return false;
+  if(this.extent){const [a,b,c,d]=this.extent;if(x<a+r||x>c-r||z<b+r||z>d-r)return false;}
+  else if(z>335||z< -410||x< -312||x>498)return false;
   if(x>=285.02+r&&x<=290.86&&Math.abs(z-60)<10.092-r)return true;
   if(x>=290.75&&x<316.52&&Math.abs(z-60)<1.284-r)return true;
   let a=bank(this.river[0],z),b=bank(this.river[1],z);
@@ -91,6 +94,22 @@ class Batch{
    const line=[[x-u-i,z-v-j],[x-u+i,z-v+j],[x+u+i,z+v+j],[x+u-i,z+v-j]];
    let t=line.map(([x,z])=>[x,y+h*.5,z]),b=line.map(([x,z])=>[x,y-h*.5,z]);
    this.quad(...t,colour);for(let k=0;k<4;k++){let q=(k+1)%4;this.quad(b[k],b[q],t[q],t[k],colour)}
+ }
+ // A single railing bounding sphere otherwise spans the whole Thames and
+ // every inland street, including all shadow and reflection passes.
+ riverTiles(scene,ctx,material,name,range){
+   const bins=new Map();
+   for(let i=0;i<this.pos.length;i+=12){
+    const key=(this.pos[i]>190?500:0)+Math.floor(this.pos[i+2]/112);
+    let b=bins.get(key);if(!b){b=new Batch();bins.set(key,b)}
+    const j=b.pos.length/3;
+    b.pos.push(...this.pos.slice(i,i+12));b.rgb.push(...this.rgb.slice(i,i+12));
+    b.uv.push(...this.uv.slice(i*2/3,i*2/3+8));b.k.push(...this.k.slice(i,i+12));b.ids.push(j,j+1,j+2,j,j+2,j+3);
+   }
+   for(const [key,b] of bins){
+    const mesh=b.mesh(scene,material,name+' · '+key);mesh.geometry.computeBoundingBox();
+    (ctx.bankLOD??=[]).push({mesh,range,box:mesh.geometry.boundingBox});
+   }
  }
  mesh(scene,material,name,casts=true){
    if(!this.pos.length)return;
@@ -314,8 +333,8 @@ function infrastructure(s,ctx,d){
    batch.brick(x,1.08,z,.191,.069,.19,0xd7aa59);
  }
  const blink=new T.MeshBasicMaterial({vertexColors:true});
- clad.mesh(s,quayStone(ctx),'Tidal marks and embankment blocks');accent.mesh(s,metal,'Castings & flood ladders');
- batch.mesh(s,mat,'Stone quays');rail.mesh(s,metal,'Thames ironwork');lines.mesh(s,mat,'Road markings',false);signals.mesh(s,blink,'Lights',false);
+ clad.mesh(s,quayStone(ctx),'Tidal marks and embankment blocks');accent.riverTiles(s,ctx,metal,'Castings & flood ladders',178);
+ batch.mesh(s,mat,'Stone quays');rail.riverTiles(s,ctx,metal,'Thames ironwork',197);lines.mesh(s,mat,'Road markings',false);signals.mesh(s,blink,'Lights',false);
 }
 export function streets(scene,ctx,district,artists){
  const geo=district.data,tiles=skyline(scene,ctx,district,artists);
@@ -328,8 +347,8 @@ export function streets(scene,ctx,district,artists){
  curbs.mesh(scene,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'Cut stone kerb');
  return tiles;
 }
-export function buildCity(scene,ctx,geo,artists){
- const district=new District(geo),tiles=streets(scene,ctx,district,artists);
+export function buildCity(scene,ctx,geo,artists,ground=scene){
+ const district=new District(geo),tiles=streets(ground,ctx,district,artists);
  infrastructure(scene,ctx,district);
  for(const q of [...artists.southBlocks||[],...artists.squareBlocks||[],...artists.courtBlocks||[],...artists.terracesBlocks||[]])district.block(q);
  if(!artists.southBlocks?.length)district.block([[333,-27],[412,-17],[457,-242],[352,-249],[342,-173],[359,-135],[338,-98]]);

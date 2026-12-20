@@ -3,6 +3,8 @@
 import * as T from 'three';
 import {District, streets} from './city.mjs';
 import {shoppingTrail} from './list.mjs';
+import {setPieces} from './nightProps.mjs';
+import {response} from './blueLights.mjs';
 
 export const places = {
   oxford: {name:'Oxford Street', code:'W1', line:'#ff5953', times:['15:25','12:18','17:12','16:43'], weather:2, title:'Christmas rush', copy:'December. Follow the stars through the last shopping rush before Christmas.'},
@@ -16,12 +18,12 @@ export function coordinates([lat,lon,theta],x,z){
   return [lat-(s*x+c*z)/111257,lon+(c*x-s*z)/69435];
 }
 
-class Neighbourhood extends District {
+export class Neighbourhood extends District {
   constructor(data,key,art){
     super(data);
     this.key=key;
     this.art=art;
-    this.name=places[key].name;
+    this.name=art.name??places[key].name;
     this.extent=art.bounds||[-200,-180,200,180];
     for(const ring of art.blocks||[])this.block(ring);
     this.blockers.push(...art.blockers||[]);
@@ -37,22 +39,28 @@ class Neighbourhood extends District {
 
 // Only one outer neighbourhood needs to be resident. Sky, cast, fleet and the
 // three pavement materials are shared with the original chapter and never freed.
-export function neighbourhood(key,artist,data,ctx,buildTrees){
-  const scene=new T.Group(), owned=new Set();scene.name=places[key].name;
+export function neighbourhood(key,artist,data,ctx,buildTrees,buildShop,nightUnit,archive=false){
+  const scene=new T.Group(), owned=new Set();scene.name=places[key]?.name||'Crystal Palace';
   const local={...ctx,stats:{},tex(name){const tex=ctx.tex(name);owned.add(tex);return tex}};
   const art=artist(scene,local,data);
   if(!art.views?.length)throw Error('Missing arrival point: '+key);
+  const shop=key==='old'?buildShop?.(scene,local):null;
+  if(shop){art.blocks.push(...shop.blocks||[]);art.blockers.push(...shop.blockers||[]);}
   const district=new Neighbourhood(data,key,art);
   local.district=district;
-  if(key!=='hill'){
+  if(key!=='hill'&&key!=='crystal'){
     const omit=new Set(art.omit||[]);
     streets(scene,local,district,{skylineOmit:{includes:id=>omit.has(id)}});
   }
   const trees=art.noTrees?[]:art.trees||data.trees.filter(([x,z])=>district.ground(x,z)===0&&!district.obstacle(x,z,.23));
   for(const [x,z] of trees)district.blockers.push([x,z,.184]);
-  const canopy=buildTrees?.(scene,local,trees);
+  const canopy=trees.length?buildTrees?.(scene,local,trees):null;
+  art.attach?.(district);
   const trail=key==='oxford'?shoppingTrail(scene,district):null;
-  const update=state=>{canopy?.(state);art.update?.(state);trail?.update(state)};
+  const props=archive&&shop?setPieces(scene,district):null;
+  const unit=shop?nightUnit?.(scene,local):null;
+  const cars=archive&&shop?response(scene,local):null;
+  const update=state=>{canopy?.(state);art.update?.(state);trail?.update(state);shop?.update(state);props?.(state);unit?.(state);cars?.(state)};
   const dispose=()=>{
     scene.removeFromParent();
     const borrowed=new Set([ctx.road,ctx.paving,ctx.grass,...Object.values(ctx.u).map(u=>u.value)]);
@@ -68,9 +76,9 @@ export function neighbourhood(key,artist,data,ctx,buildTrees){
       if(Array.isArray(o.material))o.material.forEach(keep);else keep(o.material);
       keep(o.customDepthMaterial);
     });
-    art.dispose?.();
+    art.dispose?.();shop?.dispose?.();
     for(const item of owned)item.dispose();
     owned.clear();
   };
-  return {key,scene,district,art,data,presents:trail?.presents,update,dispose};
+  return {key,scene,district,art,data,shop,presents:trail?.presents,update,dispose};
 }

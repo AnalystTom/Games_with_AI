@@ -70,6 +70,7 @@ uniform sampler2D froth;
 uniform float clock;
 uniform vec3 wherry;
 uniform vec4 trim;
+uniform vec3 sculls;
 vec2 aboard(vec2 p){
   vec2 d=p-wherry.xz;
   return vec2(dot(d,trim.xy),dot(d,vec2(-trim.y,trim.x)));
@@ -141,7 +142,7 @@ vec3 hydraulic(vec2 p){
   float shoulder=mix(smoothstep(back,-10.7,x),smoothstep(${upstreamStart.toFixed(1)},${upstreamEnd.toFixed(1)},x),guided);
   float h=${head}*shoulder*(1.-smoothstep(-3.4,8.55,x));
   h+=(.13+.22*rip.y)*kick+(.082+.22*chop)*side*bell(x*.127);
-  float crest=.54*force*chute*breaker*(.99+1.18*chop)*mix(.12,1.,jet);
+  float crest=.379*force*chute*breaker*(.99+1.18*chop)*mix(.12,1.,jet);
   float push=.36*boil*(.88+1.27*rip.x)*mix(.21,1.,jet);
   h+=race*(.19+.29*rip.y+.28*chop)+max(crest,push)+.22*min(crest,push);
   h+=(.069+.11*rip.y)*side*bell((run-5.)*.17);
@@ -218,6 +219,7 @@ void main(){
   float aeration=.63*surge+.47*sheet+.35*wash+.48*entry+.25*race+eddy;
   float trace=(.069+.25*lace+.27*ragged+drift.y*.41+.49*ribbons)*smoothstep(8.,21.,x)*exp(-.035*max(0.,x-21.));
   trace+=throat*(.095+.12*lace+.42*curl.r+.41*ribbons);
+  vec2 scullNormal=vec2(0.);
   if(abs(z-wherry.z)<5. && abs(x-wherry.x)<12.){
     vec2 b=aboard(p);
     float stern=max(0.,-b.x-1.4);
@@ -225,6 +227,12 @@ void main(){
     float rail=abs(b.y)-max(beam,.51+.28*stern)+.24*fold.y;
     float bow=bell((abs(b.y)-beam+bits.r*.11)*5.13)*bell((b.x-2.31)*.85);
     aeration+=.65*bow+.47*bell(rail/(.17+.046*stern))*smoothstep(-11.,-3.,b.x)*(1.-smoothstep(-1.,2.,b.x));
+    // Blade entry leaves two little troughs and a trail of broken light.
+    vec2 d=vec2(b.x,abs(b.y))-sculls.xy;float aft=max(0.,-d.x);
+    float r=length(d*vec2(.76,1.));
+    float pull=sculls.z*(1.-smoothstep(.17,.64,r));
+    aeration+=pull*.82+sculls.z*bell((d.y+.09*bits.r)/(.106+.095*aft))*bell((d.x+.43)*1.25)*.52;
+    scullNormal=(trim.xy*d.x+vec2(-trim.y,trim.x)*d.y*sign(b.y))*pull*(1.23+.51*sin(27.*r));
   }
   float white=smoothstep(.33,.91,aeration+ragged*.88+trace+.136*lace)*smoothstep(.018,.32,aeration+trace);
   float fizz=clamp(.57*aeration+.23*trace+.14*ragged,0.,1.);
@@ -238,7 +246,7 @@ void main(){
   vec2 grain=texture2D(waves,path*vec2(.087,.192)).bg-.5;
   vec2 ripples=fold*.93+curl.rg+bits.rg*.87+bubbles.rg*.61+whirl*.94*roll;
   vec2 dv=grain*.112+ripples*vec2(.072,.118)*(.87+1.75*agitation+shower*.33)+relief.xy*.62;
-  dv*=(1.-.71*glide);
+  dv=dv*(1.-.71*glide)+scullNormal;
   vec3 n=normalize(vec3(dv.x,1.,dv.y));
   // Match outdoor.thames in linear HDR, including the live planar reflection
   // and its off-screen fallback. Broaden the reflection on turbulent crests.
@@ -250,9 +258,9 @@ void main(){
   float light=.26+.74*smoothstep(7.,25.,abs(z));
   float open=.28+.72*smoothstep(2.5,12.6,abs(x));
   float lit=sunshine;
-  vec3 mud=mix(vec3(.057,.093,.094),vec3(.097,.093,.064),fade*.94)*(.44+.73*light)*(1.-night*.864);
-  float fresnel=.162+.772*pow(1.-max(.0,dot(V,n)),3.28);
-  vec3 col=mix(mud*open,refl,fresnel*(1.-.24*agitation)*(.52+.48*open));
+  vec3 mud=vec3(.088,.078,.055)*(.44+.73*light)*(1.-night*.864);
+  float fresnel=.885*(.162+.772*pow(1.-max(.0,dot(V,n)),3.28));
+  vec3 col=mix(mud*open,refl*vec3(.817,.743,.627),fresnel*(1.-.24*agitation)*(.52+.48*open));
   float glint=max(0.,dot(reflect(-V,n),sun));
   col+=sunLight*(pow(glint,726.)*2.36+pow(glint,78.)*.21)*(.05+.95*lit)*(.91-.816*night);
   vec3 ambient=mix(skyLight,vec3(skyLight.g),.55);
@@ -260,7 +268,7 @@ void main(){
   vec3 foam=ambient*scatter+sunLight*lit*(.035+.144*max(.0,dot(n,sun)));
   foam*=open*(.86+.39*bubbles.g+.48*bits.b+.6*bubbles.a+.16*lace);
   col=mix(col,foam*vec3(.4,.58,.53),fizz*.62);
-  col=mix(col,foam,white*.94);
+  col=mix(col,foam*vec3(.91,.92,.86),white*(.683+.283*lace));
   gl_FragColor=vec4(mix(col,airColour,1.-exp(-dist*dist*.0000011)),fade);
 }`;
 
@@ -318,7 +326,7 @@ export function buildRapids(scene,ctx,water){
   const level=water.position.y,group=new T.Group(),viewport=new T.Vector4();
   const wherry=new T.Vector3(1000,0,0),trim=new T.Vector4();
   const uniforms={...ctx.u,waves:water.material.uniforms.waves,froth:{value:frothMap()},clock:{value:0},
-    screenHeight:{value:720},wherry:{value:wherry},trim:{value:trim}};
+    screenHeight:{value:720},wherry:{value:wherry},trim:{value:trim},sculls:{value:new T.Vector3()}};
   const surface=new T.Mesh(bed(level),new T.ShaderMaterial({
     uniforms:{...T.UniformsUtils.clone(T.UniformsLib.lights),...uniforms},lights:true,
     vertexShader:surfaceVS,fragmentShader:surfaceFS,transparent:true,depthWrite:true
@@ -339,6 +347,7 @@ export function buildRapids(scene,ctx,water){
     if(passage){
       const {x,y,z,yaw,pitch,roll}=passage;
       wherry.set(x,y-level,z);
+      uniforms.sculls.value.set(passage.scullX,passage.scullZ,passage.stroke);
       trim.set(Math.sin(yaw),-Math.cos(yaw),Math.sin(pitch),-Math.sin(roll));
     }else wherry.x=1000;
   };

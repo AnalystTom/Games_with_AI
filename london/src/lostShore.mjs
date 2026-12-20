@@ -1,7 +1,7 @@
 // The two shores are stage scenery. Their skyline, not a modern street grid,
 // is what is legible through the gaps in Bridge Row.
 import * as T from 'three';
-import {PI,choose,shade} from './lostMesh.mjs';
+import {PI,choose,shade,dice} from './lostMesh.mjs';
 import {roof,casement} from './lostHouses.mjs';
 import {door,lantern,barrel,patch} from './lostMarket.mjs';
 const timber=0x543c2a,slate=0x454c50,stone=0xbbb098;
@@ -202,9 +202,27 @@ function boat(g,r,L,sail,large=false) {
       for(let q=0;q<2;q++) {
         const w=L*(j?.306:.433)*(q?.71:1),y=Y0+h*(q?.576:.204),t=Y0+h*(q?.817:.536);
         a.box('wood',0x62442b,0,t,0,w+.777,.113,.154,31);
-        for(let i=0;i<5;i++) {
-          const f=i/5-.5,F=f+.2,z=.152+Math.cos(PI*f)*w*.174,Z=.152+Math.cos(PI*F)*w*.174;
-          a.q('lime',shade(c,r(.807,1.013)),[[w*f*1.14,y+.263*Math.cos(f*PI),z],[w*F*1.14,y+.263*Math.cos(F*PI),Z],[w*F,t,.154],[w*f,t,.154]]);
+        // The leech and foot of each sail are held out at the clews;
+        // let the body belly in two directions rather than forming a box.
+        const cloth=[];
+        for(let i=0;i<=10;i++){
+          const f=i/10-.5,full=Math.cos(f*PI),strip=[];
+          for(let k=0;k<=4;k++){
+            const v=k/4,luff=Math.sin(PI*v);
+            strip.push([w*f*(1+.146*v-.057*luff),t+(y-t)*v+w*full*v*v*.084,.154+w*(.063*v+.081*luff+full*(.174*luff+.076*v))]);
+          }
+          cloth.push(strip);
+        }
+        for(let i=0;i<10;i++){
+          const left=cloth[i],right=cloth[i+1],tint=i%2?.983:.93;
+          for(let k=0;k<4;k++)a.q('lime',shade(c,tint*(1-k*.038)),[left[k+1],right[k+1],right[k],left[k]]);
+          const edge=left[4],tip=right[4];
+          a.q('lime',shade(c,.52),[edge,tip,[tip[0],tip[1]-.055,tip[2]],[edge[0],edge[1]-.055,edge[2]]]);
+        }
+        for(const s of [-1,1]){
+          const ox=s*(w*.5+.37);
+          a.brace('wood',0x31251c,.149,.036,ox,t,0,Y0+h-.241,.033,15);
+          a.brace('wood',0x433022,.154,.049,ox,t,s*w*.57,y,.036,15);
         }
       }
     } else {
@@ -219,27 +237,53 @@ export function riverside(work,r) {
   for(const s of [-1,1]) {bank(f,r,s);work.flush(s<0?'Queenhithe & Billingsgate':'Southwark');}
   // Bend the river in the distance. These staggered reaches also give a
   // continuous horizon from the three landings, rather than a cut-off shelf.
+  const far=dice(16161);
   for(const k of [-1,1]) {
     const end=f.sub(693*k,0,-k*PI/2);
     for(let i=0;i<5;i++) {
       const a=end.sub((i-2)*128,-56*Math.abs(i-2));
       a.box('stone',0x8d836e,0,-3.33,-186,146,10.45,381,31);
-      for(let n=0;n<12;n++) {
-        const b=a.sub(n*11.525-64,-11-5*Math.sin(n*41)),h=9.3+4.31*Math.cos(n*77);
-        b.box('brick',walls[(i+n)%walls.length],0,h*.5,0,12,h,13,31);
-        roof(b.sub(0,0,PI/2),13.454,12.3,h,h*.328,tiles[(i+n)%tiles.length]);
+      let at=-72;
+      while(at<72){
+        const w=far(5.41,10.05);quayHouse(a.sub(at+w/2,far(-2.8,1.7)),far,w,far(7.1,14.6),far(4.9,13.8),false);
+        at+=w+far(.09,.95);
+      }
+      if(i%2===1||k>0&&i===2)tower(a.sub(far(-54,56),-46),far,far(19,27),far(5.2,7),i!==1);
+      // Seen between the bridge piers: a broken skyline of spars and rigging.
+      if(k>0&&i>0&&i<4)for(let n=0;n<6;n++){
+        const berth=a.sub(n*21-55+far(-8,8),far(26,104),far(-.59,.51));
+        const h=far(8,20),s=far(6,11),c=choose(far,sailcloth);
+        berth.box('wood',0x513e32,0,-7.63,0,s*2,1.96,3.6,31);
+        berth.box('wood',timber,0,(h-7)*.5,0,.283,h+7,.274);
+        for(const j of [-1,1]){
+          berth.brace('wood',timber,.1,.125,0,h-.85,j*s*.88,-6.81,.147);
+          berth.box('wood',timber,0,j>0?h*.77:h*.396,0,j>0?s*.87:s*1.51,.22,.29,31);
+        }
+        if(far()<.49)berth.q('lime',c,[[-s*.717,.38*h,0],[s*.717,.38*h,0],[s*.44,.76*h,0],[-s*.44,.76*h,0]]);
       }
     }
   }
   work.flush('Distant reaches');
+  const afloat=new T.Group(),craft=[];work.root.add(afloat);
+  const near=(x,z,a,len,sail,large=false)=>{
+    const vessel=new T.Group();work.root.add(vessel);
+    boat(f.sub(0,0,a),r,len,sail,large);work.flush('Individual mooring',vessel);
+    craft.push({vessel,x,z,phase:x*.044+z*.15,heave:large?.034:.076});
+  };
   for(const k of [-1,1]) {
     for(const [x,z,a,len,sail] of [[28,-46,.54,8,0],[48,48,-.425,10,1],[39,12,.56,7,0],[94,-74,.34,15,1],[73,-18,.11,12,1],[117,28,-.523,9,1],[38,91,.726,6,0],[169,71,.01,11,1],[74,89,-.318,7,0],[174,-95,.221,12,1],[60,-103,.39,8,0],[22,63,.637,6.2,0]])
-      boat(f.sub(x*k,z*k,a*k),r,len,!!sail);
+      if(k>0&&(x===39||x===48||x===73||x===117)){
+        work.flush('Wherries & lighters',afloat);near(x,z,a,len,!!sail);
+      }else boat(f.sub(x*k,z*k,a*k),r,len,!!sail);
   }
-  for(const [x,z,a,l] of [[99,-27,.63,24],[157,-62,-.178,21],[196,-20,.215,25],[274,-77,-.19,31],[222,97,-.083,22]])boat(f.sub(x,z,a),r,l,true,true);
-  const afloat=new T.Group();work.root.add(afloat);
-  work.flush('Wherries & lighters',afloat);
+  work.flush('Wherries & lighters',afloat);near(99,-27,.63,24,true,true);
+  for(const [x,z,a,l] of [[157,-62,-.178,21],[196,-20,.215,25],[274,-77,-.19,31],[222,97,-.083,22]])boat(f.sub(x,z,a),r,l,true,true);
+  work.flush('Square riggers',afloat);
   return time=>{
+    for(const {vessel,x,z,phase:p,heave:a} of craft){
+      vessel.position.set(x+.41*Math.sin(.33*time+p),a*Math.sin(1.4*time+p),z+.33*Math.cos(.31*time+p));
+      vessel.rotation.set(a*.284*Math.cos(time*1.16+p),.049*Math.sin(.313*time+p),a*.144*Math.sin(1.27*time+p));
+    }
     afloat.position.y=.061*Math.sin(time*1.314)+.024*Math.sin(time*2.189);
     afloat.position.x=.267*Math.sin(time*.321);
     afloat.position.z=.158*Math.sin(time*.521);

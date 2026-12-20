@@ -658,6 +658,23 @@ function mantle(f,l){
   }
 }
 
+// The passenger sits within arm's reach. Reuse the market's sculpt and atlas,
+// but put the waterman on his own seat rig, not in the standing crowd pool.
+function livery(ctx){return ctx.marketWeave??=ctx.tex('marketLifeLivery')}
+export function wherryCostume(ctx,torso){
+  const f=tailor(2),l={id:10,face:2,skin:complexions[2],hair:0x3b2820,coat:0x9f4429,trim:0xd49042,hat:'felt',shirt:0xf1d7ae,sleeve:0x883823,prop:'',woman:false};
+  doublet(f,l);collar(f,l);portrait(f,l);millinery(f,l);
+  const cloth=new T.MeshStandardMaterial({map:livery(ctx),vertexColors:true,roughness:.83,side:T.DoubleSide});
+  const mesh=mannequin(f.finish(),cloth),bones=mesh.skeleton.bones;
+  mesh.name='Waterman · river livery';mesh.castShadow=true;mesh.rotation.y=-PI/2;mesh.position.y=-.887;torso.add(mesh);
+  return ({t,sweep,rapid})=>{
+    const blink=1-smooth(abs(wrap(t+.31,3.67)-.12)/.086);
+    bones[lids].scale.y=.02+.98*blink;bones[lids].position.z=.1-.011*(1-smooth(blink*3));
+    const glance=smooth((sin(t*1.38-2.41)-.65)*3);
+    bones[head].rotation.set(-.103-.23*sin(sweep)+.041*cos(2.83*t),.137+.151*sin(.773*t)-.85*glance,.041*cos(t)+rapid*.06);
+  };
+}
+
 function costume(id,lod){
   const [name,face,coat,lower,sleeve,trim,hair,hat,prop]=cast[id];
   const l={id,name,face,coat,lower,sleeve,trim,hair,hat,prop,woman:!!(face%2),skin:complexions[face],shirt:[0xfff0d6,0xf5e5ca,0xe8d9c2,0xe8d1aa][id%4]};
@@ -894,7 +911,7 @@ function contact(root,count){
 
 export function buildMarketLife(scene,ctx,lost){
   const root=new T.Group();root.name='Bridge Row · market life';scene.add(root);
-  const cloth=new T.MeshStandardMaterial({map:ctx.tex('marketLifeLivery'),vertexColors:true,roughness:.91,side:T.DoubleSide});
+  const cloth=new T.MeshStandardMaterial({map:livery(ctx),vertexColors:true,roughness:.91,side:T.DoubleSide});
   // Small warm bounce from the stalls. No scene lights, fog or global shader
   // changes. The street's skylight and shadows still do the modelling.
   const fill={value:0};

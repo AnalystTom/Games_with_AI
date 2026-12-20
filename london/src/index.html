@@ -1,25 +1,40 @@
-<!doctype html><html lang="en-GB"><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta charset="utf-8"><meta name="theme-color" content="#0c1114"><meta name="artifact:frame" content="16:10"><title>GTS7 London · Day One</title><style>/*CSS*/</style></head>
+<!doctype html><html lang="en-GB"><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta charset="utf-8"><meta name="theme-color" content="#0c1114"><meta name="artifact:frame" content="16:10"><title>GTS7 London · Free Roam</title><style>/*CSS*/</style></head>
 <body data-mode="load">
 <canvas id="screen" tabindex="0" aria-label="3D street scene. Walk with W A S D. Drag to look. Press V to change camera and M for map."></canvas>
-<div id="loading"><div><span class="label">GTS7 &nbsp; / &nbsp; LONDON</span><strong>DAY ONE<span class="lime">.</span></strong><div class="meter"><div id="bar"></div></div><span class="label" id="progress">Starting</span></div></div>
+<div id="loading"><div><span class="label">GTS7 &nbsp; / &nbsp; LONDON</span><strong>LONDON<span class="lime">.</span></strong><div class="meter"><div id="bar"></div></div><span class="label" id="progress">Starting</span></div></div>
 <main id="home" hidden>
+<div id="castDock"><div><span>PLAY AS</span><b id="currentName"></b></div><div id="players" aria-label="Choose a character"></div></div>
 <div class="titleblock"><div class="eyebrow">A CITY IN THE MAKING</div><div class="wordmark" aria-label="GTS7 London"><span>GTS<span class="lime">7</span></span><strong>LONDON</strong></div>
-<div class="tagline"><span class="dot"></span> DAY ONE &nbsp; / &nbsp; WESTMINSTER</div>
-<div class="startrow"><button id="enter" class="primary">Walk London <i>↗</i></button><button id="tripsBtn" class="frost">Four new walks</button><button id="chapters" class="frost">Chapters</button></div></div>
+<div class="tagline"><span class="dot"></span> ONE CITY &nbsp; / &nbsp; FOUR SHOPS</div>
+<div class="startrow"><button id="enter" class="primary">Free roam <i>↗</i></button><button id="tripsBtn" class="frost">Four walks</button><button id="chapters" class="frost">Chapters</button></div>
+<div id="features"><button id="heistBtn" aria-label="Shop hold-up · Start at the Old Street shop"><span>Shop hold-up</span><small>Old Street</small></button><button id="driveBtn" aria-label="Drive in free-roam London"><span>Drive</span><small>Westminster</small></button><button id="squareBtn" aria-label="After hours · Explore Jubilee Square"><span>After hours</span><small>Jubilee Sq.</small></button><button id="glassBtn" aria-label="Explore Crystal Palace · the Great Exhibition of 1851"><span>Crystal Palace</span><small>1851</small></button></div></div>
 <div id="secondary"><button id="filmsBtn">Build diary <span id="count"></span></button><button id="promptBtn">The prompt</button><button id="aboutBtn" title="Controls, map sources and settings" aria-label="Controls and sources">ⓘ</button></div>
 </main>
 <section id="hud" hidden>
-<div id="brand" class="brand">GTS<span class="lime">7</span> <em>LONDON</em></div>
+<button id="brand" class="brand" aria-label="Switch character · Z"><i id="actorDot"></i>GTS<span class="lime">7</span> <em>LONDON</em></button>
 <div class="topright"><button id="light" class="glass" title="Change light and weather · T"><span id="weatherIcon">◒</span><span id="time">18:42</span></button><button id="audio" class="glass" title="Toggle sound · N" aria-label="Toggle sound">♫</button><button id="snap" class="glass" title="Photo mode · P" aria-label="Photo mode"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></button><button id="menuBtn" class="glass" title="Menu · Esc" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
 <button id="mapBtn" title="Locations · M"><canvas id="radar" width="360" height="360"></canvas><div><span id="district">Westminster Bridge</span><span class="label" id="subdistrict">SW1 &nbsp; / &nbsp; MAP [M]</span></div></button>
-<div id="route" hidden><span id="mission"></span><strong id="target"></strong><span id="direction"></span></div>
+<div id="route" hidden><span id="mission"></span><strong id="target"></strong><span id="direction"></span><button class="glass" id="replay" hidden>Replay run · B</button></div>
+<div id="streetCard" hidden><span id="streetKicker"></span><strong id="streetTitle"></strong><span id="streetHint"></span><i id="cashBar" hidden><b id="cashFill"></b></i></div>
+<button id="routePin" hidden><strong id="pinLabel"></strong><span id="pinDist"></span></button>
+<button id="turnDoor" class="glass" hidden title="Face the door · X">Turn</button>
+<div id="popDock" hidden role="group" aria-label="Arcade blasters"><button id="popDraw" title="Draw or stow · G"><svg viewBox="0 0 24 24"><path d="m12 1 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z"/></svg><kbd>G</kbd><span>Draw</span></button><button id="popSwap" title="Swap blaster · B"><kbd>B</kbd><span>Starburst</span> ↻</button><button id="popFire" title="Shoot · click or Enter"><kbd>↵</kbd>Shoot</button></div>
+<div id="popPip" hidden aria-hidden="true"><i></i><small>GOLD 7</small></div>
+<div id="nightHUD" class="nineSlice" hidden><span id="slate"></span><strong id="objective"></strong><span id="prompt"></span><div id="takeResult" hidden></div><button id="riskCash" hidden></button><button id="buyPaint" hidden>Garage →</button><button id="pathBtn" title="Switch getaway route · X" hidden></button><button id="deliverCut" class="glass" hidden title="Continue to The Last Boat · B">The Last Boat</button><i><b id="raceTime"></b></i></div>
+<div id="wanted" hidden><span id="stars"></span><strong id="takings"></strong><span id="risk"></span><button id="encore" hidden title="Once per chase · H"></button></div><strong id="verdict" hidden></strong><button id="rear" class="glass" title="Hold to look back · Q" hidden>Rear</button>
+<button id="swapBusted" class="glass" hidden>Switch player</button>
 <div id="notify" hidden></div>
 <button id="shopping" hidden aria-label="Christmas list and Oxford Street map"><span id="listCount"></span><strong id="gift"></strong></button>
 <button class="glass" id="field" hidden></button>
 <div id="bearing" hidden><svg viewBox="0 0 40 40"><path d="M20 3 36 35l-16-8-16 8Z"/></svg></div>
-<div class="hints" id="hints"><span><kbd>WASD</kbd> Move</span><span><kbd>Shift</kbd> Run</span><span><kbd>Drag</kbd> Look</span><span><kbd>V</kbd> View</span></div>
+<div class="hints" id="hints"><span><kbd>WASD</kbd> Move</span><span><kbd>Shift</kbd> Run</span><span id="leapHint"><kbd>Space</kbd> Jump</span><span><kbd>Drag</kbd> Look</span><span><kbd>V</kbd> View</span></div>
 <button class="glass" id="interact" hidden><kbd>E</kbd><span></span></button>
-<div id="thumb"><i></i></div><div id="touchButtons"><button class="glass" id="camPad">View</button><button class="glass" id="fastPad">Run</button></div>
+<button class="glass" id="carBtn" hidden><kbd>F</kbd><span>Drive</span></button>
+<div id="speedo" hidden><span id="bridgeDash"></span><div><strong id="mph"></strong><span> MPH</span><b id="gear"></b></div><i><b></b></i><button id="radioBtn" title="Change station · J"></button><button id="pursueBtn" title="Free Double Down run · Y" hidden>Chase</button><button id="garageBtn" title="Paint shop · K">Garage</button></div>
+<div id="hotHUD" class="nineSlice" hidden><span id="heatStrip"></span><strong id="charge"></strong><span id="salvage"></span><span id="lanes"></span><i><b id="heatBar"></b></i><button id="cashRetry" hidden>Try again</button><button id="cashFree" hidden>Free drive</button></div>
+<div id="driverHints" class="hints" hidden><span><kbd>W S</kbd> Drive / reverse</span><span><kbd>A D</kbd> Steer</span><span><kbd>Space</kbd> Handbrake</span><span><kbd>V</kbd> View</span><span><kbd>R</kbd> Reset</span></div>
+<div id="pedals" hidden><button class="glass" id="footbrake">Brake</button><button class="glass" id="gas">Go</button><button class="glass" id="drift">Slide</button><button class="glass" id="wheelCam">View</button></div>
+<div id="thumb"><i></i></div><div id="touchButtons"><button class="glass" id="jumpPad">Jump</button><button class="glass" id="camPad">View</button><button class="glass" id="fastPad">Run</button></div>
 </section>
 <section id="cameraHUD" hidden><div class="frame"><div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div><span id="camInfo"></span><span id="focusHint"></span></div><button id="flip" class="glass" title="Switch cameras · V">Selfie</button><div class="shutter"><button id="exitCamera" class="glass">Back</button><button id="capture" title="Save this photograph" aria-label="Save this photograph"></button><button id="zoom" class="glass">1×</button></div></section>
 <section id="modal" hidden><article><header><button id="homeBtn" class="brand" title="Title screen">GTS<span class="lime">7</span> <em>LONDON</em></button><button id="close" aria-label="Return to game">✕</button></header><nav id="tabs"><button data-tab="world">Chapters</button><button data-tab="map">Locations</button><button data-tab="films">Build diary</button><button data-tab="prompt">Prompt</button><button data-tab="help">Settings</button></nav><div id="page"></div></article></section>
