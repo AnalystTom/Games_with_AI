@@ -1,6 +1,6 @@
 # GTS7 London
 
-[**Download GTS7.html**](./GTS7.html?raw=true) · [Controls](#run) · [Free roam](#free-roam--four-shops) · [Build from source](#source)
+[**Download GTS7.html**](./GTS7.html?raw=true) · [Day one videos](#the-first-24-hours) · [Controls](#run) · [Free roam](#free-roam--four-shops) · [Build from source](#source)
 
 Save the HTML file, then double-click it to play offline. If GitHub shows a preview, click **Download raw file**. No installation or server is needed.
 
@@ -11,6 +11,17 @@ Wave to the police as Queen Elizabeth II, tip Charlie Chaplin’s hat or see how
 **Quick start:** save `GTS7.html`, open it in Chrome and pick a portrait. Choose **After hours** for Jubilee Square at dusk, **Shop hold-up** for the Old Street grocer, **Drive** for the compact on Westminster Bridge, or **Free roam** for the bridge on foot. These are four starting positions in **one city**. You can walk the whole way, park and carry on, or change your mind without starting a mission.
 
 The four playable shops, Old Street, King’s Cross, Oxford Circus, Primrose Hill, Soho, Piccadilly, Parliament Square and the South Bank share the same map. The riverfront uses the Westminster survey. The streets to the north are a deliberately compressed, imaginary London. For the original, more detailed neighbourhood studies, choose **Four walks**. The history, boat, survey and arcade chapters are separate.
+
+## The first 24 hours
+
+[**Watch the 21-second cut**](./docs/day-one/00-GTA-7-London-24-hours-with-AI.mp4?raw=true) · [Cover image](./docs/day-one/Cover.jpg)
+
+At 10 minutes, London had one red bus. At 24 hours, the Queen had a three-star wanted level. These clips were captured from the four saved builds, before the current free-roam update.
+
+- [10 minutes · 5.6s](./docs/day-one/01-London-10-minutes.mp4?raw=true) — the first pass at Big Ben and Westminster Bridge.
+- [1 hour · 7.5s](./docs/day-one/02-London-1-hour.mp4?raw=true) — the same approach, then a run across the bridge.
+- [6 hours · 11.2s](./docs/day-one/03-London-6-hours.mp4?raw=true) — a storm over the Thames and Christmas lights on Oxford Street.
+- [24 hours · 22.4s](./docs/day-one/04-London-24-hours.mp4?raw=true) — historic London, a black cab and the royal wave.
 
 ## Run
 
