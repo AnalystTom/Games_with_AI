@@ -1,0 +1,7 @@
+* text=auto eol=lf
+/index.html binary linguist-generated=true
+*.woff2 binary
+*.webp binary
+*.jpg binary
+*.mp4 binary
+/assets/fonts/*-LICENSE -text

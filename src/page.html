@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en-GB" data-astryx-theme="neutral">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#193d54">
+<title>Five Shores · Gardens on Water</title>
+<style>
+/*FONTS*/
+:root{--gold:#ffe4a7;--paper:#fffaf0;--edge:clamp(22px,3vw,52px);--bottom:clamp(18px,3.8vh,47px);--shadow:0 1px 8px #031b30a8,0 1px 20px #03132161;--brush:Brush,"STKaiti","KaiTi",serif;--roman:Garamond,Georgia,"Times New Roman",serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%}
+body{margin:0;overflow:hidden;background:#204960;color:var(--paper);font:18px/1.3 var(--roman);user-select:none;-webkit-user-select:none;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+#lake,#art,#leaves,#print,#still,#shade,#turning{position:fixed;inset:0;width:100%;height:100%}
+#lake{overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 30% 4%,#83a7bd,#163454 69%,#0e2d36)}
+#art{cursor:grab;touch-action:none;display:block;outline:0;z-index:1}
+#art.over{cursor:pointer}#art.moving{cursor:grabbing}
+#still{z-index:0;object-fit:cover;object-position:50% 50%;pointer-events:none}
+#leaves{pointer-events:none;overflow:hidden;z-index:2;transform-origin:50% 100%}
+#leaves canvas{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;transform-origin:50% 100%;transition:opacity 1.52s ease}
+#shade{pointer-events:none;z-index:2;background:linear-gradient(180deg,#071c2a26,transparent 20%,transparent 78%,#031a2b55),radial-gradient(ellipse 40% 31% at 0 0,#0b233d41,transparent),radial-gradient(ellipse 32% 33% at 100% 0,#0b233d3a,transparent);transition:opacity 1s}
+#turning{visibility:hidden;opacity:0;z-index:4;pointer-events:none;background:#d7e6e7;transition:opacity .44s ease,visibility .44s}
+.changing #turning{visibility:visible;opacity:.93;transition-duration:.32s}
+#turning:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,#f3f1e7a8,#98bac933 60%,#476d8d66)}
+#loading{position:fixed;inset:0;display:grid;place-content:center;pointer-events:none;z-index:4;text-align:center;letter-spacing:.17em;font:17px var(--roman);text-shadow:var(--shadow);background:radial-gradient(ellipse at 50% -20%,#94b2c5a1,#123247ed);transition:opacity .77s,visibility .77s}
+#loading strong{font:42px/1.4 var(--brush);letter-spacing:.41em;padding-left:.41em}#loading small{font-size:15px;letter-spacing:.12em;margin-top:7px}#loading i{width:68px;height:2px;margin:19px auto;border-radius:2px;background:linear-gradient(90deg,transparent,#fff,transparent);animation:breath 1.1s ease-in-out infinite alternate}
+@keyframes breath{from{transform:scaleX(.32);opacity:.42}to{transform:scaleX(1);opacity:1}}
+.ready #loading{visibility:hidden;opacity:0}
+button{border:0;color:inherit;padding:0;background:none;font:inherit;cursor:pointer;outline:0;position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:41px;min-height:44px;transition:color .26s,opacity .26s;touch-action:manipulation}
+button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.43;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;display:block}
+button:focus-visible{outline:1px solid currentColor;outline-offset:3px;border-radius:4px}
+@media (hover:hover){button:hover{color:var(--gold);opacity:1!important}button:hover .ink{transform:translateY(-3px)}button:hover .tip{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:.37s}}
+button:active .ink{transform:scale(.92)}button[disabled]{pointer-events:none;opacity:.31}
+.ink{display:block;transition:transform .26s ease}
+.tip{position:absolute;bottom:calc(100% + 7px);left:50%;transform:translate(-50%,5px);visibility:hidden;opacity:0;color:var(--paper);transition:all .15s ease-out;pointer-events:none;font:italic 17px/1.1 var(--roman);letter-spacing:.01em;text-shadow:var(--shadow);white-space:nowrap}
+#tools .tip{bottom:auto;top:calc(100% + 1px)}#tools>button:last-child .tip{margin-left:-15px}
+#hud{opacity:0;visibility:hidden;transition:opacity 1s .18s,visibility .85s;pointer-events:none;position:fixed;inset:0;z-index:5}
+.ready #hud{opacity:1;visibility:visible}
+#tools,#pages,#season,#guide,#signature{position:absolute;pointer-events:auto;display:flex;align-items:center;transition:opacity .74s;filter:drop-shadow(0 2px 5px #041e31b8) drop-shadow(0 0 10px #04243d70)}
+#signature{top:calc(var(--edge) + env(safe-area-inset-top));left:calc(var(--edge) + env(safe-area-inset-left));gap:9px;align-items:flex-start;pointer-events:none}
+#title{display:flex;flex-direction:column;align-items:center;gap:13px}
+h1{font:clamp(28px,2.6vw,42px)/1 var(--brush);margin:0;writing-mode:vertical-rl;letter-spacing:.13em;white-space:nowrap;color:#fffefa}
+#english{font-size:clamp(15px,1.22vw,21px);line-height:1.2;letter-spacing:.073em;writing-mode:vertical-rl;white-space:nowrap;opacity:.93;padding:4px 0}
+#stamp{width:24px;height:26px;display:block;transform:rotate(-3deg);filter:drop-shadow(0 1px 2px #60150450)}
+#tools{right:calc(var(--edge) - 8px + env(safe-area-inset-right));top:calc(var(--edge) - 10px + env(safe-area-inset-top));gap:7px}
+#tools button{opacity:.9}
+#sound path{transition:opacity .2s}
+#sound .off{display:block}#sound .on{display:none}
+#sound[aria-pressed=true] .on{display:block}#sound[aria-pressed=true] .off{display:none}
+#sound[aria-pressed=true] path.on{animation:listen 1.35s alternate infinite ease}
+@keyframes listen{0%{opacity:.46}to{opacity:1}}
+#pages{left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) - 7px + env(safe-area-inset-bottom));gap:clamp(11px,1.77vw,37px);height:56px}
+#pages button{width:clamp(43px,3.55vw,62px);height:56px;opacity:.657;flex:none}
+#pages button:not(.arrow):before{content:"";width:4px;height:4px;border:1px solid currentColor;transform:rotate(45deg) scale(.1);opacity:0;position:absolute;bottom:1px;transition:opacity .35s,transform .35s}
+#pages button[aria-current=true]:before{opacity:1;transform:rotate(45deg) scale(1);background:currentColor;box-shadow:0 0 10px #ffdf96c0}
+#pages button[aria-current=true]{color:var(--gold);opacity:1}#pages button[aria-current=true] .ink{transform:translateY(-3px)}
+#pages .arrow{width:36px;opacity:.81;min-width:32px}
+#pages .arrow svg{width:22px;height:22px;stroke-width:1.3}
+#pages .scene-icon{width:40px;height:40px;stroke-width:1.3}
+#season,#guide{bottom:calc(var(--bottom) - 2px + env(safe-area-inset-bottom));font-size:clamp(18px,1.4vw,22px);letter-spacing:.025em;gap:11px;opacity:.94}
+#season{left:calc(var(--edge) + env(safe-area-inset-left))}#season svg{width:25px;height:25px;stroke-width:1.35}#season svg.cycle{width:15px;height:15px;stroke-width:1.73;opacity:.81;margin-left:-4px}
+#guide{right:calc(var(--edge) + env(safe-area-inset-right));gap:9px}#guide svg{width:20px;height:20px}
+#prompt{pointer-events:none;display:block;text-align:center;position:absolute;left:50%;bottom:calc(var(--bottom) + env(safe-area-inset-bottom) + 64px);width:min(510px,85vw);white-space:normal;color:#fff9eb;font:italic 17.5px/1.2 var(--roman);text-shadow:var(--shadow),0 1px 5px #041823ba;opacity:0;transform:translate(-50%,4px);transition:opacity .74s,transform .74s}
+#prompt.on{opacity:.964;transform:translate(-50%,0)}
+#prompt:before,#prompt:after{content:"";height:1px;width:23px;display:inline-block;background:linear-gradient(90deg,transparent,#fffae0b3);vertical-align:middle;margin:0 12px}#prompt:after{transform:rotate(180deg)}
+#pages:has(button:hover)~#prompt{opacity:0}
+.calm #hud :is(#pages,#season,#tools,#guide){opacity:.44}.calm #signature{opacity:.87}
+.clean #hud{visibility:hidden;opacity:0;transition:opacity .44s,visibility .44s}.clean #shade{opacity:.18}
+#restore{position:fixed;z-index:6;right:var(--edge);top:var(--edge);opacity:0;transition:opacity .37s;display:none;filter:drop-shadow(0 1px 6px #142533)}
+.clean #restore{display:flex}.clean.awake #restore,.clean #restore:focus-visible{opacity:.88}
+#note{position:fixed;max-width:90vw;left:50%;transform:translateX(-50%);top:var(--edge);pointer-events:none;z-index:7;color:var(--paper);text-shadow:var(--shadow);font:italic 18px var(--roman);text-align:center;opacity:0;transition:opacity .52s}
+#note.on{opacity:1}
+dialog{border:1px solid #f2ebd948;color:#fff5e2;background:#0c2431de;backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);padding:34px 37px;width:min(431px,calc(100vw - 32px));max-height:calc(100dvh - 38px);margin:auto;box-shadow:0 20px 90px #0b142b4a;outline:0;border-radius:4px;overflow:auto}
+dialog::backdrop{background:#0818204f}dialog[open]{animation:open .38s ease both}
+@keyframes open{0%{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.close{position:absolute;right:12px;top:11px;opacity:.8}.close svg{width:18px}
+#help h2,#photo h2{margin:0 0 6px;font-size:30px;line-height:1.17;font-weight:400;letter-spacing:.005em}#help h3{margin:0;font:22px var(--brush);letter-spacing:.23em;color:var(--gold)}
+#help .subtitle{margin:6px 0 17px;color:#d8e0db;line-height:1.25;font-size:17px}
+#help dl{margin:15px 0 20px;padding:8px 0;border-top:1px solid #f9e8cb44;border-bottom:1px solid #f9e8cb44;font-size:17px}
+#help dl>div{display:flex;padding:5px 0;align-items:baseline}#help dt{width:43%;color:var(--gold);font-style:italic}#help dd{margin:0;flex:1}
+#help .foot{font-size:15px;line-height:1.45;opacity:.72;margin:0 0 11px}
+#help nav,#photo nav{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:space-between}#help nav button,#photo nav button,#photo a{font:17px/1.25 var(--roman);gap:7px;text-decoration:none;color:#ffe8b8}#help nav svg{width:16px}#help nav button:hover,#photo a:hover,#photo nav button:hover{color:#fff}
+#photo{width:max-content;max-width:94vw;padding:22px 24px 10px;background:#0a1f28f7}#photo h2{font-size:22px;margin-bottom:15px}#print{position:static;display:block;max-height:67vh;max-width:87vw;width:auto;height:auto;object-fit:contain;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}#photo nav{margin-top:4px}
+#noGL{position:fixed;z-index:8;top:17px;left:50%;transform:translateX(-50%);font:16px/1.2 var(--roman);text-shadow:var(--shadow);text-align:center;color:#fff}
+.static #art,.static #shade,.static .requiresGL{display:none!important}.static #still{z-index:1;object-fit:contain}.static #leaves{opacity:0}
+@media(max-width:840px),(max-height:540px){:root{--edge:24px;--bottom:21px}#pages{gap:10px}#pages .scene-icon{width:36px;height:36px}#tools{gap:1px}#signature{gap:6px}#english{font-size:16px}#guide span{display:none}#guide{right:calc(var(--edge) - 9px)}#guide svg{width:22px;height:22px}#season{gap:7px}#season svg.cycle{display:none}}
+@media(max-width:680px){:root{--edge:22px;--bottom:24px}#signature{gap:7px}#english{font-size:15px}#pages{width:min(92vw,401px);justify-content:space-between;gap:0;bottom:calc(var(--bottom) + env(safe-area-inset-bottom))}#pages .arrow{min-width:24px;width:26px}#pages button{width:12%;min-width:37px}#pages .scene-icon{width:36px;height:36px}#season,#guide{bottom:calc(var(--bottom) + 67px + env(safe-area-inset-bottom))}#season{font-size:17px;gap:8px}#season svg{width:21px;height:21px}#guide{right:calc(var(--edge) - 8px + env(safe-area-inset-right))}#prompt{font-size:16px;bottom:calc(var(--bottom) + 118px + env(safe-area-inset-bottom));width:96vw}#prompt:before,#prompt:after{display:none}#note{top:calc(var(--edge) + 66px);width:56vw}button .tip{display:none}#tools{top:calc(var(--edge) - 8px + env(safe-area-inset-top))}#tools svg{width:20px;height:20px}#help{padding:28px 25px 20px}#help dl{font-size:16px}#help h2{font-size:28px}#photo{padding:18px 12px 6px}}
+@media(max-height:540px){:root{--edge:19px;--bottom:14px}#signature{gap:4px}#title{gap:6px}#title h1{font-size:24px}#stamp{width:18px;height:20px}#english{font-size:13px}#pages{gap:6px}#pages .scene-icon{width:33px;height:33px}#prompt{bottom:calc(var(--bottom) + 51px);font-size:15px}#tools svg{width:19px;height:19px}#pages button{height:46px}#season{bottom:calc(var(--bottom) + env(safe-area-inset-bottom))}#guide{bottom:calc(var(--bottom) + env(safe-area-inset-bottom))}}
+@media(max-height:540px) and (max-width:680px){#pages{width:min(70vw,347px);bottom:calc(var(--bottom) + env(safe-area-inset-bottom) - 8px)}#season span{display:none}#season{left:8px}#guide{right:8px}}
+@media(max-width:490px) and (max-height:559px),(max-width:315px){:root{--edge:13px;--bottom:12px}#pages{bottom:calc(var(--bottom) + env(safe-area-inset-bottom));width:min(94vw,310px);gap:0;height:41px}#pages .arrow{display:none}#pages button:not(.arrow){width:19.6%;min-width:0;height:41px}#pages .scene-icon{width:min(15vw,30px);height:30px}#season,#guide{bottom:calc(var(--bottom) + 39px + env(safe-area-inset-bottom));min-height:33px}#season{left:7px}#guide{right:7px}#season svg,#guide svg{width:17px;height:17px}#season span{display:inline}#season span:last-of-type{display:none}#prompt,#english{display:none}#signature{top:var(--edge);left:var(--edge)}#title{gap:5px}#title h1{font-size:20px}#stamp{width:17px;height:18px}#tools{top:5px;right:6px;gap:0}#tools button{min-width:33px;min-height:33px}#tools svg{width:16px;height:16px}#help{padding:16px 14px}#help dl,#help .subtitle{font-size:15px}#help h2{font-size:23px}#help dt{width:45%}#help nav{gap:4px}#noGL{font-size:12px;top:49px;left:60%;width:66vw}}
+/* The second volume is typeset like an illustrated atlas. */
+#loading strong{font:clamp(30px,4vw,52px)/1.26 var(--roman);letter-spacing:.02em;padding-left:0}
+#loading small{text-transform:uppercase;font-size:12px;letter-spacing:.23em;color:var(--gold)}
+.shore #title,body:not(.shore) #attribution{display:none}
+.shore #signature{display:flex;flex-flow:column;align-items:flex-start;gap:8px;filter:none;text-shadow:0 2px 12px #031428b8,0 1px 4px #04172b66;top:calc(var(--edge) + env(safe-area-inset-top) + 1px)}
+.shore #english{display:block;font:clamp(32px,2.86vw,47px)/1.05 var(--roman);letter-spacing:-.023em;color:#fffbee;writing-mode:horizontal-tb;white-space:nowrap;padding:0;opacity:1}
+#attribution{display:flex;align-items:center;gap:13px;text-transform:uppercase;font:13px/1 var(--roman);letter-spacing:.18em;color:#ffe6af;padding:0 0 0 2px;text-shadow:0 1px 4px #221620,0 3px 12px #101622b3}
+#attribution i{width:26px;height:1px;background:#ffe9bdba;position:relative}#attribution i:after{content:"";position:absolute;right:0;top:-1.6px;width:4px;height:4px;background:#ffebb9;transform:rotate(45deg)}
+#plate{font-size:14px;letter-spacing:.03em}
+.shore #shade{background:linear-gradient(180deg,#0715263d,transparent 21%,transparent 74%,#03162e63),radial-gradient(ellipse 36% 27% at 2% 3%,#061529ad,transparent),radial-gradient(ellipse 28% 29% at 98% 0,#07162963,transparent)}
+.shore #pages .scene-icon{stroke-width:1.32;width:39px;height:39px}
+.shore #pages button:not(.arrow){opacity:.755}.shore #pages button[aria-current=true]{opacity:1}
+#book svg{width:23px;height:23px}#tools{gap:4px}
+#library{width:min(698px,calc(100vw - 30px));padding:31px 36px 33px;background:linear-gradient(145deg,#153746ee,#0a1d2cf2);border-color:#f7daad50;border-radius:6px}
+#library h2{font:34px/1.05 var(--roman);margin:1px 0 18px;letter-spacing:-.022em}#books{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px}
+#books h3,#help .section-title{font:13px/1.32 var(--roman);color:var(--gold);text-transform:uppercase;letter-spacing:.146em;padding:0 0 8px;border-bottom:1px solid #f6e6bf40;margin:0 0 8px}
+#books section{display:flex;flex-flow:column;gap:6px}#books button{display:flex;gap:13px;justify-content:flex-start;text-align:left;padding:4px;line-height:1.2;font-size:19px;letter-spacing:-.006em;min-width:0;border-radius:3px;transition:background .3s}
+#books button small{display:block;font:italic 15.5px/1.3 var(--roman);opacity:.76;margin-top:3px}#books button .mini{display:block;flex:0 0 95px;background:#183d4a center center/cover;width:95px;height:60px;border-radius:2px}
+#books button[aria-current=true],#books button:hover{background:#ffe7ad14;color:var(--gold)}#books button[aria-current=true] .mini{box-shadow:0 0 0 1px var(--gold)}
+#help .section-title{border-bottom:0;padding:0;margin:0 0 9px}#help h3[lang]{font:22px var(--brush);text-transform:none}
+#help #perform{font:italic 18px var(--roman);color:var(--gold);min-height:31px;gap:10px;line-height:1.2;justify-content:flex-start}
+#perform:after{content:'→';font:18px var(--roman);display:inline-block;transition:transform .32s}#perform:hover:after{transform:translateX(4px)}
+#help #intro{margin-bottom:8px}#help dl{margin:12px 0 16px}#help #all-gardens{font:16px var(--roman);min-height:32px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#fff2;opacity:.89}#help #all-gardens:hover{color:var(--gold)}
+#help .foot{margin:0 0 5px}#close-library{display:none}.static #noGL{top:auto;bottom:calc(var(--bottom) + 68px);width:81%;font-size:15px}
+@media(max-width:900px){#attribution{font-size:11.5px;gap:10px}#plate{font-size:13px}.shore #signature{gap:6px}.shore #english{font-size:29px}#tools{gap:0}.shore #pages .scene-icon{width:34px;height:34px}#tools button{min-width:39px}}
+@media(max-width:680px){.shore #english{font-size:clamp(21px,6.18vw,31px)}.shore #signature{gap:7px}#attribution{font-size:11.4px;gap:8px;letter-spacing:.12em;padding-left:1px}#attribution i{width:18px}#plate{font-size:12px}#tools button{min-width:36px}#book svg{width:21px;height:21px}#tools .tip{display:none}#library{padding:22px 20px}#library h2{font-size:29px;margin-bottom:18px}#books{gap:14px}#books section{gap:7px}#books button{font-size:16px;gap:8px}#books button small{font-size:14px}#books button .mini{width:73px;flex-basis:73px;height:55px}#books h3{font-size:11px;letter-spacing:.095em}.static #noGL{bottom:calc(var(--bottom) + 112px);font-size:13px}}
+@media(max-width:545px){#books button{flex-direction:column;align-items:stretch;text-align:center;font-size:16px;gap:5px;padding:3px 3px 5px}#books button .mini{flex:0 0 clamp(47px,8.9vh,81px);width:100%;height:auto;background-size:cover}#books button small{display:none}#books h3{margin:0;font-size:11.3px}#library .close{top:12px;right:9px}}
+@media(max-width:374px){#tools button{min-width:31px}#tools svg,#book svg{width:18px;height:18px}#attribution{font-size:10px;letter-spacing:.07em;gap:7px}#attribution i{width:12px}.shore #english{font-size:clamp(18px,5.69vw,21px)}#books h3{letter-spacing:.055em;font-size:10.5px}#books button{font-size:15px}#library{padding:20px 12px}#library h2{font-size:24px}#books{gap:8px}}
+@media(max-height:540px){.shore #signature{gap:5px}.shore #english{font-size:22px}#attribution{font-size:10px}.shore #pages .scene-icon{height:31px;width:31px}#library{padding:15px 22px}#library h2{font-size:26px;margin:0 0 10px}#books h3{margin-bottom:3px;padding-bottom:5px}#books section{gap:3px}#books button .mini{height:44px;flex-basis:68px}#books button{padding:2px;font-size:16px}#books button small{display:none}#library .close{top:5px}}
+@media(max-width:515px) and (max-height:540px){#books button .mini{height:36px;flex-basis:39px}#library{padding:18px 12px}#books button{font-size:14.5px}#books h3{font-size:10px;letter-spacing:.055em}#library h2{font-size:24px}#books{gap:8px}.shore #english{font-size:19px}}
+@media(max-width:319px){#attribution{max-width:133px;letter-spacing:.065em;gap:4px}#attribution i{width:8px}.shore #english{font-size:17.5px}#tools button{min-width:29px}}
+@media(max-width:291px){.shore #signature{top:calc(41px + env(safe-area-inset-top));gap:4px;left:11px}.shore #tools{left:5px;right:5px;justify-content:space-between}.shore #tools button{min-width:19%;min-height:31px}#attribution{max-width:95vw;font-size:9.5px;letter-spacing:.11em}.shore #pages .scene-icon{width:min(14.5vw,29px);height:29px}#library{width:calc(100vw - 12px);padding:14px 9px}#library h2{font-size:18px;margin:0 23px 14px 0}#library .close{right:0;top:0}#books{grid-template-columns:1fr;gap:14px}#books button{flex-flow:row;align-items:center;gap:7px;text-align:left;font-size:14px}#books button .mini{height:39px;flex:0 0 33%}#books h3{font-size:10px}#help{width:calc(100vw - 14px);padding:15px 11px}#help h3{max-width:calc(100% - 25px);font-size:10px}#help .close{top:0;right:0}#help h2{font-size:21px}#help .subtitle,#help dl,#help .foot{font-size:13px}#help nav{display:flex;flex-direction:column;gap:1px}#help nav button{min-height:33px}#help #perform{font-size:15px}#photo{padding:12px 6px}#photo h2{font-size:17px}#photo .close{top:0;right:2px}#photo nav{gap:5px}.static #noGL{font-size:12px;bottom:77px}}
+@media(max-height:282px){.shore #signature{top:8px;gap:2px}#attribution{display:none}#prompt{display:none}.shore #pages{bottom:0}.shore #season,.shore #guide{bottom:2px}.shore #pages .scene-icon{height:25px;width:25px}.shore #pages button{height:35px;min-height:35px}.shore #tools button{min-width:30px;min-height:30px}.shore #tools{top:3px}.shore #tools svg{width:15px;height:15px}.static #noGL{bottom:42px;font-size:11px}}
+@media(max-width:291px) and (max-height:282px){.shore #signature{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main id="lake" aria-label="Gardens on Water">
+  <img id="still" alt="" hidden>
+  <canvas id="art" tabindex="0" aria-label="Interactive lake garden. Drag to orbit, scroll to zoom. Use 1 to 5 to switch gardens or S to change season."></canvas>
+  <div id="leaves" aria-hidden="true"></div><div id="shade"></div><div id="turning"></div>
+  <div id="loading"><strong>Gardens on Water</strong><small>Five Shores</small><i></i></div>
+  <div id="hud">
+   <header id="signature"><div id="title"><h1 lang="zh-Hans" id="han"></h1>
+   <svg id="stamp" viewBox="0 0 27 29" aria-hidden="true"><path fill="#b93926" d="M2.1.7L24.6 1l1.3.8.1 25.1-2.2.9-20.7.1-1.4-1.5L.8 4Z"/><g fill="none" stroke="#fff5d5" stroke-width="1.18" stroke-linejoin="round" stroke-linecap="round"><path d="M3.2 3.2L23.6 3l.1 22.6-19.9-.2Z"/><path stroke-width="1.6" d="M7 7v5h13V6.8M13.6 5.4v6.2M13.5 14.6v8.8l-2.9-.3M6.6 16.5h4.2c-1.1 3.2-1.5 3.7-4.6 5.9M14.3 17.5c2.3 1.1 4.2 3.7 6.5 5M16.3 18.7l4.1-3.6"/></g></svg>
+   </div><div id="attribution"><span id="plate"></span><i aria-hidden="true"></i><span id="region"></span></div><div id="english" role="heading" aria-level="1" aria-live="polite"></div></header>
+   <div id="tools">
+    <button id="book" aria-label="All gardens" aria-haspopup="dialog"><span class="ink"><svg viewBox="0 0 25 25"><path d="M12.5 6.6C9.2 4.2 5.8 4.4 2.2 5.2v14.3c3.5-1.1 7-1.2 10.3 1.1 3.3-2.3 6.8-2.2 10.3-1.1V5.2c-3.6-.8-7-1-10.3 1.4Zm0 0v14M5.3 9a9 9 0 0 1 4.4.6m-4.4 3.1a9 9 0 0 1 4.4.6M15.2 13l1.8-2.9 1.9 2.9"/></svg></span><span class="tip">All gardens</span></button>
+    <button id="sound" aria-label="Turn sound on" aria-pressed="false"><span class="ink"><svg viewBox="0 0 26 26"><path d="M3 11v4m5-8v12m5-16v20"/><path class="on" d="M18 6v14m5-10v6"/><path class="off" d="m17 10 6 6m0-6-6 6"/></svg></span><span class="tip">Sound on</span></button>
+    <button id="camera" class="requiresGL" aria-label="Save a picture"><span class="ink"><svg viewBox="0 0 24 24"><path d="M8 6.7 9.4 4h5.2L16 6.7h3.8A2.2 2.2 0 0 1 22 9v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2.2 2.2 0 0 1 2.2-2.3Z"/><circle cx="12" cy="13" r="4.2"/><path d="M18.5 9.7h.2"/></svg></span><span class="tip">Save a picture</span></button>
+    <button id="hide" aria-label="Hide controls"><span class="ink"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></span><span class="tip">Hide controls</span></button>
+   </div>
+   <button id="season" class="requiresGL" aria-label="Change season"><span id="season-icon" class="ink"></span><span id="season-name"></span><svg class="cycle" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 0 1 14.7-3.7L20 8m0-4v4h-4M20 14a8.3 8.3 0 0 1-14.7 3.7L4 16m0 4v-4h4"/></svg></button>
+   <nav id="pages" aria-label="Choose a garden"><button class="arrow" id="prev" aria-label="Previous garden"><svg viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></svg></button><button class="arrow" id="next" aria-label="Next garden"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></nav>
+   <button id="guide" aria-label="Open guide"><span>Guide</span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 16.8V11h-1m.99-3.8h.03" stroke-width="1.85"/></svg></button>
+   <span id="prompt"></span>
+  </div>
+  <button id="restore" aria-label="Show controls"><svg viewBox="0 0 24 24"><path d="M3 8h5V3m13 5h-5V3M3 16h5v5m13-5h-5v5"/></svg></button>
+  <div id="note" role="status"></div><span id="noGL" hidden>Still views · Enable WebGL 2 for the interactive gardens</span>
+</main>
+<dialog id="help" aria-labelledby="help-title"><button aria-label="Close guide" class="close"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+<h3 id="help-region" class="section-title">Five Shores</h3><h2 id="help-title">Gardens on Water</h2>
+<p id="intro" class="subtitle"></p>
+<button id="perform" class="requiresGL"></button>
+<dl class="requiresGL"><div><dt>Drag</dt><dd>Turn and tilt the island</dd></div><div><dt>Scroll or pinch</dt><dd>Zoom in and out</dd></div><div><dt>Touch a tree</dt><dd>Change the season</dd></div><div><dt>Tap the water</dt><dd id="shoal-label">Call the fish</dd></div><div><dt>Touch a lotus</dt><dd>Open the flowers</dd></div><div><dt>Double-tap</dt><dd>Return to the first view</dd></div></dl>
+<p class="foot">Use the drawings or keys 1–5 to travel. <span class="requiresGL">Enter plays the scene, S changes season, M toggles sound and H hides the controls.</span></p>
+<button id="all-gardens">Browse all ten gardens</button>
+<nav><button id="home" class="requiresGL"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 2.4 6M3 5v7h7"/></svg>Reset view</button><button id="pause" class="requiresGL">Pause motion</button><button id="close-help">Done</button></nav></dialog>
+<dialog id="library" aria-labelledby="book-title"><button aria-label="Close all gardens" class="close"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+<h2 id="book-title">Gardens on Water</h2><div id="books"><section id="shores" aria-label="Five Shores"><h3>Five Shores</h3></section><section id="classic" aria-label="Original gardens"><h3>Original gardens</h3></section></div><button id="close-library">Done</button></dialog>
+<dialog id="photo" aria-labelledby="photo-title"><button aria-label="Close picture" class="close"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button><h2 id="photo-title">Garden study</h2><img alt="A view of the garden without controls" id="print"><nav><a id="save" download>Download PNG</a><button id="close-photo">Back to the lake</button></nav></dialog>
+<!--JS-->
+</body></html>
