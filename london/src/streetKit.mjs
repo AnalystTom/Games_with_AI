@@ -1,6 +1,7 @@
 // Town centre • the last six feet of the carriageway.
 // X east, Z south. A road frame's u runs along the street, v to its right.
 import * as T from 'three';
+import {LitMatte} from './pbr.mjs';
 import {localPrinter,printRound} from './highStreetPrint.mjs';
 import {boxPhone,tills} from './metroPlan.mjs';
 
@@ -344,7 +345,7 @@ function instances(root,select,label,proto,items,mat,range){
   });
 }
 function finishes(art,uniforms){
-  const body=new T.MeshLambertMaterial({map:art.map,vertexColors:true,alphaTest:.32});
+  const body=new LitMatte({map:art.map,vertexColors:true,alphaTest:.32});
   body.onBeforeCompile=s=>{
     Object.assign(s.uniforms,uniforms);
     // One UK red / red+amber / green / amber cycle per junction. Both

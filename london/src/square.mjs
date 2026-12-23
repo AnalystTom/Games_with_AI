@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {LitMatte,LitSurface} from './pbr.mjs';
 
 // Westminster, Day One. Metres from the clock tower; outline/part dimensions,
 // lawns and monument positions derived from work/w, © OpenStreetMap contributors.
@@ -1658,7 +1659,7 @@ function gardens(w,signs,plants,rand){
 
 export function buildSquare(scene,ctx) {
   const rand=randomStream(76019),signs=streetArt(rand),windows=offices(rand);
-  const standard=options=>new T.MeshStandardMaterial({vertexColors:true,...options});
+  const standard=options=>new LitSurface({vertexColors:true,...options});
   const paper=(map,glow=0)=>standard({map,alphaTest:.46,roughness:.59,emissive:0xffffff,emissiveMap:map,emissiveIntensity:glow});
   const g=canvas(128);const falloff=g.createRadialGradient(64,64,1,64,64,64);
   falloff.addColorStop(0,'#161119be');falloff.addColorStop(.5,'#1a191e63');falloff.addColorStop(1,'#1a191e00');paint(g,falloff,0,0,128,128);
@@ -1688,8 +1689,8 @@ export function buildSquare(scene,ctx) {
   stMargaret(build,church.regions);
   mats.stone=streetStone;
   const plants=gardenArt(rand);
-  mats.flora=new T.MeshLambertMaterial({map:plants.map,alphaTest:.52,side:T.DoubleSide,vertexColors:true});
-  mats.petal=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  mats.flora=new LitMatte({map:plants.map,alphaTest:.52,side:T.DoubleSide,vertexColors:true});
+  mats.petal=new LitMatte({vertexColors:true,side:T.DoubleSide});
   gardens(build,signs.regions,plants.regions,rand);
   return function update({night=0}) {
     mats.sign.emissiveIntensity=.28+.51*night;

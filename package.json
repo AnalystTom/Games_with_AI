@@ -10,7 +10,7 @@
     "preview": "node london/tools/build.mjs",
     "test:chapters": "npm run preview && node london/tools/people-test.mjs && node london/tools/test-river.mjs && node london/tools/test-exhibition.mjs desktop phone small landscape && node london/tools/test-feedback.mjs",
     "test:city": "npm run preview && node london/tools/test-roam.mjs && node london/tools/test-arcade.mjs && node london/tools/test-citylife.mjs desktop phone small landscape sandbox && node london/tools/test-drive.mjs && node london/tools/test-double.mjs desktop phone small landscape",
-    "test": "npm run preview && node london/tools/route.mjs && node london/tools/test-walks.mjs && node london/tools/test-travel.mjs desktop",
+    "test": "npm run preview && node london/tools/test-render.mjs && node london/tools/route.mjs && node london/tools/test-walks.mjs && node london/tools/test-travel.mjs desktop",
     "test:release": "npm run build && FILE=london/build/GTS7.html node london/tools/test-roam.mjs && FILE=london/build/GTS7.html node london/tools/test-arcade.mjs lab desktop phone && node london/tools/test-browser.mjs && node london/tools/test-travel.mjs --release"
   },
   "dependencies": {

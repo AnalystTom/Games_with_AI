@@ -2,6 +2,7 @@
 // take their cue from the transept engravings in Berlyn & Fowler (1851).
 // Original texture studies: python3 london/tools/elmsArt.py
 import * as T from 'three';
+import {LitMatte,LitSurface,leafLight} from './pbr.mjs';
 
 const V = T.Vector3, C = T.Color, Y = new V(0, 1, 0), X = new V(1, 0, 0);
 const {sin, cos, abs, min, max, PI, floor} = Math, TAU = 2 * PI;
@@ -104,7 +105,7 @@ function spray(out, p, q, width, roll, tile, tint, folded = true) {
 
 function summer(ctx, breeze) {
   const map = ctx.tex('elmsSprigs'); map.anisotropy = 2;
-  const m = new T.MeshLambertMaterial({map, vertexColors:true, side:T.DoubleSide, alphaTest:.355});
+  const m = new LitMatte({map, vertexColors:true, side:T.DoubleSide, alphaTest:.355});
   m.customProgramCacheKey = () => 'elms-july';
   m.onBeforeCompile = s => {
     s.uniforms.elmTime = breeze;
@@ -117,13 +118,12 @@ function summer(ctx, breeze) {
     // The same sky-facing normals illuminate the underside. Let light scatter
     // through the lamina especially when looking into the sun. Shadowing stays
     // on the renderer's normal directional-light path.
-    const light = T.ShaderChunk.lights_lambert_pars_fragment.replace(
-      'vec3 irradiance = dotNL * directLight.color;', `
+    const light = leafLight(`
       float through=pow(max(0.,dot(-geometryViewDir,directLight.direction)),5.);
       vec3 irradiance = directLight.color*(vec3(.16+.69*dotNL)+vec3(.71,.57,.19)*through);
     `);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <lights_lambert_pars_fragment>', light)
+      .replace('#include <lights_physical_pars_fragment>', light)
       .replace('#include <map_fragment>', `#include <map_fragment>
         diffuseColor.rgb*=.94/max(.48,diffuseColor.a);`)
       .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
@@ -436,7 +436,7 @@ function parkGround(root,ctx,bay) {
   strip(ends,[-halfZ,0,halfZ]); strip(ends.slice().reverse().map(v=>-v),[-halfZ,0,halfZ]);
   const map = ctx.tex('elmsHoggin'); map.colorSpace = T.NoColorSpace;
   map.wrapS = map.wrapT = T.RepeatWrapping; map.anisotropy = 5;
-  const mat = new T.MeshLambertMaterial({map,vertexColors:true});
+  const mat = new LitMatte({map,vertexColors:true});
   mat.customProgramCacheKey = () => 'elms-serpentine';
   mat.onBeforeCompile = s => {
     s.uniforms.elmRain = ctx.u.shower;
@@ -598,8 +598,8 @@ const specimens = [
 export function elms(root,ctx,hall) {
   const breeze = {value:0}, foliage = summer(ctx,breeze), bark = ctx.tex('elmsRind');
   bark.wrapS = bark.wrapT = T.RepeatWrapping;
-  const rind = new T.MeshLambertMaterial({map:bark,bumpMap:bark,bumpScale:.024,vertexColors:true});
-  const painted = new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,specular:0x252019,shininess:19});
+  const rind = new LitMatte({map:bark,bumpMap:bark,bumpScale:.024,vertexColors:true});
+  const painted = new LitSurface({vertexColors:true,side:T.DoubleSide,roughness:.55});
   const seat = painted.clone();
   seat.defines = {USE_UV:''};
   seat.customProgramCacheKey = () => 'elms-deal';

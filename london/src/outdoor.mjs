@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {surfaceDetail} from './pbr.mjs';
 const v=new T.Vector3();
 export function makeUniforms(){
  const raw={sky:null,clouds:null,roadMirror:null,riverMirror:null,wet:.56,night:0,westminster:1,oldStreet:0,historic:0,embers:0,joined:0,time:0,shower:0,day:0,burst:0,roadVP:new T.Matrix4(),riverVP:new T.Matrix4(),mirror:0,sun:new T.Vector3(-.914,.257,.32).normalize(),airColour:new T.Color(0xd5d0c9),sunLight:new T.Color(1,.85,.53),skyLight:new T.Color(1,1,1)};
@@ -31,7 +32,11 @@ vec3 skyAt(vec3 d){
  col+=night*(vec3(.079,.122,.204)*pow(a,24.)+vec3(.8,.87,1.)*smoothstep(.999917,.999955,a));
  col=mix(col,(.192+high*.597)*vec3(.633,.722,.897)*(.8-.6*night+burst*2.),shower);
  vec3 aureole=mix(vec3(1.,.403,.078),vec3(1.,.91,.75),day);
- col+=aureole*(.297*pow(alignment,8.)+.772*pow(alignment,71.)+3.594*pow(alignment,396.)+12.*pow(alignment,3683.)+29.*smoothstep(.999939,.999969,alignment))*(1.-shower)*(1.-night);
+ col+=aureole*(.297*pow(alignment,8.)+.772*pow(alignment,71.)
+#ifndef PROBE
+  +3.594*pow(alignment,396.)+12.*pow(alignment,3683.)+29.*smoothstep(.999939,.999969,alignment)
+#endif
+ )*(1.-shower)*(1.-night);
  // After closing: a last strip of sun under the storm shelf, through two
  // layers of real cloud texture. It colours both puddles and the river.
  if(embers>.001){
@@ -50,6 +55,30 @@ vec3 skyAt(vec3 d){
  }
  return mix(airColour,col,smoothstep(-.092,.082,d.y));
 }`;
+// Image based lighting from the live sky, in linear half float. The Poly Haven
+// panoramas, storm, dusk and city glow are captured as one HDR cube and
+// prefiltered for every roughness. The sun disc stays out: the directional
+// light already supplies it, with shadows.
+function skyLight(scene,ctx){
+ const cube=new T.WebGLCubeRenderTarget(ctx.compact?64:128,{type:ctx.buffer,generateMipmaps:false});
+ const eye=new T.CubeCamera(.1,50,cube),room=new T.Scene(),filter=new T.PMREMGenerator(ctx.renderer);
+ room.add(new T.Mesh(new T.BoxGeometry(12,12,12),new T.ShaderMaterial({uniforms:ctx.u,defines:{PROBE:1},side:T.BackSide,depthWrite:false,
+  vertexShader:`varying vec3 ang;void main(){ang=position;gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*position,1.)).xyww;}`,
+  fragmentShader:general+`varying vec3 ang;void main(){vec3 d=normalize(ang);
+   // Streets and river return a little of the sky they receive.
+   vec3 ground=skyAt(normalize(vec3(d.x,.35,d.z)))*vec3(.29,.27,.25)+night*vec3(.021,.013,.006);
+   // The city stands between a street and most of its horizon.
+   vec3 view=mix(ground*1.25,skyAt(d),.38+.62*smoothstep(.02,.21,d.y));
+   gl_FragColor=vec4(min(mix(ground,view,smoothstep(-.06,.03,d.y)),vec3(24.)),1.);}`})));
+ let target=null,last=null,wait=0;
+ return (sun,state)=>{
+  const key=[...sun.toArray(),...state],change=last?Math.max(...key.map((v,i)=>Math.abs(v-last[i]))):1;
+  // Skies cross-fade over a second or so. Refresh in steps while they do.
+  if(--wait>0&&change<.3||change<.004)return;
+  last=key;wait=ctx.compact?20:8;
+  eye.update(ctx.renderer,room);target=filter.fromCubemap(cube.texture,target);scene.environment=target.texture;
+ };
+}
 export function environment(scene,ctx){
  const u=ctx.u;u.sky.value=ctx.tex('dawn');u.clouds.value=ctx.tex('sky');
  for(let k of [u.sky.value,u.clouds.value])k.wrapS=T.RepeatWrapping;
@@ -57,10 +86,7 @@ export function environment(scene,ctx){
   vertexShader:`varying vec3 ang;void main(){ang=position;vec4 v=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=v.xyww;}`,
   fragmentShader:general+`varying vec3 ang;void main(){gl_FragColor=vec4(skyAt(normalize(ang)),1.);}`}));
  dome.name='The London sky';dome.renderOrder=49;dome.frustumCulled=false;scene.add(dome);
- const env=ctx.tex('dawn');env.mapping=T.EquirectangularReflectionMapping;scene.environment=env;
- const envCanvas=document.createElement('canvas');envCanvas.width=768;envCanvas.height=384;
- const cn=envCanvas.getContext('2d');cn.drawImage(env.image,0,0,768,384);let grad=cn.createLinearGradient(0,147,0,384);grad.addColorStop(0,'#6a6a7600');grad.addColorStop(.22,'#3f4451');grad.addColorStop(.5,'#504842');grad.addColorStop(1,'#5b5b57');cn.fillStyle=grad;cn.fillRect(0,0,768,384);
- env.image=envCanvas;env.needsUpdate=true;scene.environmentRotation.y=-.39;
+ const light=skyLight(scene,ctx);
  const hemi=new T.HemisphereLight(0xfff3de,0xc6b59b,1.26),sun=new T.DirectionalLight(0xffedc9,3.5);
  sun.castShadow=true;sun.shadow.mapSize.set(ctx.compact?2048:4096,ctx.compact?2048:4096);sun.shadow.bias=-.000183;sun.shadow.normalBias=.039;sun.shadow.radius=2;
  scene.add(hemi,sun,sun.target);scene.fog=new T.FogExp2(0xc7ced4,.00123);
@@ -89,7 +115,7 @@ export function environment(scene,ctx){
   hemi.color.copy(c(0xbce1ff)).lerp(c(0x82abfb),night).lerp(c(0xbcd1ee),shower*.67);
   hemi.groundColor.copy(c(0xf1ceb5)).lerp(c(0xbba8aa),shower).lerp(c(0xb4927a),night);
   hemi.intensity=(1.263-.271*shower+.101*day)*(1.-.769*night)+burst*1.03;
-  scene.environmentIntensity=(.528-.093*shower)*(1.-.845*night)+burst*.542;
+  scene.environmentIntensity=.62-.06*shower+burst*.542;
   if(era){hemi.intensity+=night*.131;scene.environmentIntensity+=night*.115;}
   scene.fog.color.copy(c(0xcbb9ae)).lerp(c(0xa1c8ed),day).lerp(c(0x889eb4),shower).lerp(c(0x27304c),night).multiplyScalar(1+burst*.744);
   scene.fog.density=place==='hill'?.00048+shower*.0006+night*.000075:(.000743+shower*.001267+.00059*night)*(far?.957:1);
@@ -106,7 +132,7 @@ export function environment(scene,ctx){
    hemi.color.copy(c(0xfff7ef)).lerp(c(0xd3e9ff),day);
    hemi.intensity=1.25+shower*.16+.489*veil;hemi.groundColor.setHex(0xe5cca3);
    sun.color.lerp(c(0xfff4df),.51*veil);
-   scene.environmentIntensity=.394+.056*veil;
+   scene.environmentIntensity=.36+.05*veil;
    sun.intensity=(3.86+day*.58)*(1.-.969*shower)*(1.-.424*indoor);
   }
   if(place==='oxford'){
@@ -115,6 +141,9 @@ export function environment(scene,ctx){
     scene.environmentIntensity+=.063*night;
   }
   u.airColour.value.copy(scene.fog.color);u.sunLight.value.copy(sun.color).multiplyScalar(sun.intensity);u.skyLight.value.copy(hemi.color).multiplyScalar(hemi.intensity);
+  // The captured sky now carries part of the diffuse fill, with direction.
+  hemi.intensity*=place==='crystal'?.82:.62;
+  light(sun.position.clone().sub(sun.target.position).normalize(),[night,day,shower,embers,era?1:0]);
   lastTime=time;
  }
  return {sun,hemi,update,dome};
@@ -181,9 +210,12 @@ function groundMaterial(ctx,name,n,kind){
      float t0=fract(time*1.086+hash2(floor(q*2.5))*8.71);float ring=rho-t0*.69;
      bumps+=pool*shower*.14*exp(-abs(ring)*48.)*droplet*cos(ring*173.)*(1.-t0);
      normal=normalize(normal+mat3(viewMatrix)*vec3(bumps.x,0.,-bumps.y));`)
-    .replace('#include <opaque_fragment>',`if(mirror<.5){
+    .replace('#include <opaque_fragment>',`
+      // The planar pass below supplies the sharp reflection, with buildings in it.
+      outgoingLight-=reflectedLight.indirectSpecular*.8;
+      if(mirror<.5){
       vec3 look=normalize(cameraPosition-P);
-      float angle=1.-max(.0,dot(normal,normalize(vViewPosition)));float gloss=.046+.816*pow(clamp(angle,.0,1.),4.3);
+      float angle=1.-max(.0,dot(normal,normalize(vViewPosition)));float gloss=.04+.96*pow(clamp(angle,.0,1.),5.);
       vec4 uvw=roadVP*vec4(P,1.);vec2 uvv=uvw.xy/uvw.w*.5+.5;
       vec2 skew=bumps*vec2(.299,.487)+vec2(relief.b-.5,macro.b-.5)*(.003+.009*roughnessFactor);
       vec2 shopUV=P.xz+vec2(57.5,47.45);
@@ -221,7 +253,7 @@ function groundMaterial(ctx,name,n,kind){
  };
  return material;
 }
-export function materials(ctx){ctx.road=groundMaterial(ctx,'tarmac',4.84,0);ctx.paving=groundMaterial(ctx,'paving',2.861,1);ctx.grass=groundMaterial(ctx,'grass',3.94,2)}
+export function materials(ctx){ctx.road=groundMaterial(ctx,'tarmac',4.84,0);ctx.paving=groundMaterial(ctx,'paving',2.861,1);ctx.grass=groundMaterial(ctx,'grass',3.94,2);surfaceDetail(ctx)}
 export function thames(scene,ctx){
  const waves=ctx.tex('grassN');waves.colorSpace=T.NoColorSpace;waves.wrapS=waves.wrapT=T.RepeatWrapping;
  const uniforms={...ctx.u,waves:{value:waves}};
@@ -251,7 +283,8 @@ export function thames(scene,ctx){
   vec3 R=reflect(-V,n);
   vec3 waterSky=textureLod(riverMirror,clamp(at,.002,.998),.1+smoothstep(110.,400.,d)*1.566).rgb;
   waterSky=mix(waterSky,airColour*.723,edge);
-  float a=.162+.772*pow(1.-max(0.,dot(V,n)),3.28);
+  // Schlick for water, softened by the unresolved slope of distant waves.
+  float a=.02+.98*pow(1.-max(0.,dot(V,n)),mix(5.,3.6,smoothstep(30.,300.,d)));
   float light=1.-.74*(1.-smoothstep(7.,25.,abs(p.z)));
   vec3 mud=mix(vec3(.057,.093,.094),vec3(.088,.078,.055),historic)*(.44+.73*light)*(1.-night*.864);
   waterSky*=mix(vec3(1.),vec3(.817,.743,.627),historic);

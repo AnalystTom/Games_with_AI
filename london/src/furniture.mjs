@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 
 // Bridge Street, street level. Locations selected from work/geo.json
 // (© OpenStreetMap contributors, ODbL). Kerb offsets, street infill and all
@@ -488,7 +489,7 @@ function signal({turn,box,quad,face,panel}){
 }
 
 function materials(night,clock){
-  const paint=new T.MeshStandardMaterial({map:paintSheet(),vertexColors:true,alphaTest:.37});
+  const paint=new LitSurface({map:paintSheet(),vertexColors:true,alphaTest:.37});
   paint.onBeforeCompile=s=>{
     s.uniforms.furnitureNight=night;s.uniforms.furnitureTime=clock;
     s.vertexShader='attribute vec4 finish; varying vec4 vFinish;\n'+s.vertexShader.replace('#include <begin_vertex>',`
@@ -526,7 +527,7 @@ function materials(night,clock){
     g.fillStyle='#eeeeee';g.beginPath();g.arc(x,y+r*.17,r*.55,0,TAU);g.fill();
   }
   const wet=new T.CanvasTexture(drops);
-  const glass=new T.MeshStandardMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,
+  const glass=new LitSurface({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,
     roughness:.36,metalness:.32,opacity:.21,roughnessMap:wet,bumpMap:wet,bumpScale:.00095});
   glass.forceSinglePass=true;
   glass.onBeforeCompile=s=>{

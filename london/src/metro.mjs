@@ -2,6 +2,7 @@
 // Bank, clock, sky, actors and traffic. Replace only the approach streets.
 // No scene streaming, fast travel or hidden transitions between the shops.
 import * as T from 'three';
+import {LitMatte} from './pbr.mjs';
 import {District,streets,rng,clamp} from './city.mjs';
 import {tills,cols,rows,townPlan,streetName,cityLines,parkTop,rect} from './metroPlan.mjs';
 import {HighStreet} from './walkers.mjs';
@@ -97,7 +98,7 @@ function park(scene,ctx){
   if(j)for(let i=base;i<base+5;i++)ind.push(i-6,i-5,i,i-5,i+1,i);
  }
  const path=new T.BufferGeometry();path.setAttribute('position',new T.Float32BufferAttribute(pos,3));path.setAttribute('color',new T.Float32BufferAttribute(col,3));path.setIndex(ind);path.computeVertexNormals();
- const walk=new T.Mesh(path,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));walk.receiveShadow=true;
+ const walk=new T.Mesh(path,new LitMatte({vertexColors:true,side:T.DoubleSide}));walk.receiveShadow=true;
  walk.name='Primrose Hill · two footpaths';scene.add(walk);
 }
 export function buildMetro(parent,ctx,data,artists){

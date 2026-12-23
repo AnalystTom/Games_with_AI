@@ -2,6 +2,7 @@
 // The fascia is printed once. Only the two pointers and the steering column
 // move; no texture uploads, DOM instruments or second camera per frame.
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 const {PI,cos,sin,abs,min}=Math;
 const ink=0x17171b,ivory=0xffedc9,chrome=0xe3e2dc,brass=0xd7a045;
 const metal=[.24,.78,0],polish=[.17,.23,0],leather=[.48,.05,0],lit=[.5,0,4];
@@ -181,7 +182,7 @@ function streetCabin(body,Shell,coat){
 }
 export function dashboard(body,Shell,coat,driver){
  const face=new T.Group();face.position.set(0,.787,-.424);face.rotation.x=-.35;body.add(face);
- const map=printFascia(),panel=new T.Mesh(new T.PlaneGeometry(1.28,.2),new T.MeshStandardMaterial({map,emissiveMap:map,emissive:0xffffff,emissiveIntensity:.46,roughness:.52}));
+ const map=printFascia(),panel=new T.Mesh(new T.PlaneGeometry(1.28,.2),new LitSurface({map,emissiveMap:map,emissive:0xffffff,emissiveIntensity:.46,roughness:.52}));
  panel.name='Seven • book-matched walnut';face.add(panel);
  const rail=new Shell();rail.box(0,.1,-.023,1.29,.021,.066,ink,leather,.01);
  for(const s of [-1,1])rail.pipe([[-.632,s*.098,.003],[.632,s*.098,.003]],.003,chrome,metal);

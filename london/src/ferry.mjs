@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 
 // EMBERWING • Thames express catamaran. Metres from the waterline, stem at -Z.
 // The only time base for the catch is delivery.cheers. There is no simulation
@@ -101,7 +102,7 @@ class Loft {
 // evaluated in hull space, so they also line up in the river mirror and never
 // change the light count (or shaders) on the rest of Westminster.
 function enamel(uniforms){
-  const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide});
+  const mat=new LitSurface({vertexColors:true,side:T.DoubleSide});
   mat.customProgramCacheKey=()=> 'emberwing-enamel';
   mat.onBeforeCompile=sh=>{
     Object.assign(sh.uniforms,uniforms);

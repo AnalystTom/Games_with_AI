@@ -1,6 +1,7 @@
 // Jubilee Square EC1 | the precinct, opened 1977. Metres, Y up.
 // A signwriter's book, a bricklayer's bond and one set of local elevation tools.
 import * as T from 'three';
+import {LitMatte} from './pbr.mjs';
 import {letter} from './shopSigns.mjs';
 const {PI,sin,cos,abs,min,max,floor,round,hypot}=Math,TAU=PI*2;
 const paper='#fff0cb',gold='#ffc359',coal='#1d2027',red='#eb432c',ice='#74efff',white='#ffffff';
@@ -332,7 +333,7 @@ function book(compact){
 // One opaque material. Masked displays retain depth and parallax, including in
 // the rain reflection pass. 'Power' is local to a light box, not a scene light.
 function finish(ctx,map,weather){
- const m=new T.MeshLambertMaterial({vertexColors:true});m.name='Jubilee | wet enamel, brick & tungsten';
+ const m=new LitMatte({vertexColors:true});m.name='Jubilee | wet enamel, brick & tungsten';
  m.onBeforeCompile=sh=>{
   Object.assign(sh.uniforms,{jubBook:{value:map},jubNight:ctx.u.night,jubAir:{value:weather}});
   const v=`varying vec3 jp,jn; varying vec2 jt; flat varying vec4 jd; flat varying vec3 ji;\n`;

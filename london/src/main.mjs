@@ -153,7 +153,6 @@ class Studio{
   this.hotRoad?.(state,trip.hot);
   state.impact=trip.motion.flash&&!this.reduced&&!trip.photo?trip.who.jump.impact:0;
   if(dt>0)trip.motion.flash=false;
-  state.dash=state.take?.phase==='run'&&!trip.driving?trip.motion.scroll:0;
   this.splash(trip,state);
   if(trip.crystal){
    state.demo=trip.demo?{id:trip.demo.id,age:Math.max(0,t-trip.demo.start)}:null;

@@ -58,7 +58,7 @@ if(release){
   'test:chapters':'npm run preview && node london/tools/people-test.mjs && node london/tools/test-river.mjs && node london/tools/test-exhibition.mjs desktop phone small landscape && node london/tools/test-feedback.mjs',
   'test:city':'npm run preview && node london/tools/test-roam.mjs && node london/tools/test-arcade.mjs && node london/tools/test-citylife.mjs desktop phone small landscape sandbox && node london/tools/test-drive.mjs && node london/tools/test-double.mjs desktop phone small landscape',
   ...gameOnly?{}:{'film:gameplay':'npm run preview && node london/tools/social.mjs'},
-  test:'npm run preview && node london/tools/route.mjs && node london/tools/test-walks.mjs && node london/tools/test-travel.mjs desktop',
+  test:'npm run preview && node london/tools/test-render.mjs && node london/tools/route.mjs && node london/tools/test-walks.mjs && node london/tools/test-travel.mjs desktop',
   'test:release':'npm run build && FILE=london/build/GTS7.html node london/tools/test-roam.mjs && FILE=london/build/GTS7.html node london/tools/test-arcade.mjs lab desktop phone && node london/tools/test-browser.mjs'+(gameOnly?'':' && node london/tools/test-diary.mjs')+' && node london/tools/test-travel.mjs --release'
  },dependencies:{three:'0.169.0',esbuild:'0.28.2','playwright-core':'1.64.1'}};
  const source={'README.md':readme,'london/README.md':readme,'package.json':JSON.stringify(project,null,2)+'\n','THREE-LICENSE.txt':credits.three};

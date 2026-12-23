@@ -1,6 +1,7 @@
 // British machinery, 1851. Each rigid train goes into its own indexed mesh.
 // Dimensions are metres; local +Z faces the visitor on both machines.
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 
 const PI=Math.PI, TAU=PI*2, {sin,cos,sqrt}=Math, X=[1,0,0], Y=[0,1,0], Z=[0,0,1];
 const add=(a,b,s=1)=>[a[0]+s*b[0],a[1]+s*b[1],a[2]+s*b[2]],
@@ -26,12 +27,12 @@ const signs=[[531,891,1002,206],[531,1109,1002,206]], print=[2,2,764,876],
 // glass roof, a darker gallery reflection, and very fine ridges of skylight.
 function finish(map){
   map.anisotropy=4;
-  const mat=new T.MeshPhongMaterial({map,side:T.DoubleSide,vertexColors:true,shininess:44,specular:0x89837c});
+  const mat=new LitSurface({map,side:T.DoubleSide,vertexColors:true,roughness:.62});
   mat.onBeforeCompile=shader=>{
     shader.vertexShader='attribute float polish; varying float vLustre;\n'+shader.vertexShader
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvLustre=polish;');
     shader.fragmentShader='varying float vLustre;\n'+shader.fragmentShader
-      .replace('#include <specularmap_fragment>','#include <specularmap_fragment>\nspecularStrength *= vLustre;')
+      .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nroughnessFactor=mix(.62,.2,vLustre);metalnessFactor=.4*vLustre;')
       .replace('#include <map_fragment>',`
         vec2 atlasUV=vMapUv;
         bool satin=atlasUV.y>1.5;

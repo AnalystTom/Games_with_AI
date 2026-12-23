@@ -2,6 +2,7 @@
 // walking rig use millimetres here; the public scene and animation use metres.
 // Local +Z is the front of the pattern. One skinned draw per complete costume.
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 
 const {sin,cos,PI,sqrt,abs,min,max}=Math, tau=2*PI, sides=[-1,1];
 const clamp=(x,a=0,b=1)=>max(a,min(b,x));
@@ -664,7 +665,7 @@ function livery(ctx){return ctx.marketWeave??=ctx.tex('marketLifeLivery')}
 export function wherryCostume(ctx,torso){
   const f=tailor(2),l={id:10,face:2,skin:complexions[2],hair:0x3b2820,coat:0x9f4429,trim:0xd49042,hat:'felt',shirt:0xf1d7ae,sleeve:0x883823,prop:'',woman:false};
   doublet(f,l);collar(f,l);portrait(f,l);millinery(f,l);
-  const cloth=new T.MeshStandardMaterial({map:livery(ctx),vertexColors:true,roughness:.83,side:T.DoubleSide});
+  const cloth=new LitSurface({map:livery(ctx),vertexColors:true,roughness:.83,side:T.DoubleSide});
   const mesh=mannequin(f.finish(),cloth),bones=mesh.skeleton.bones;
   mesh.name='Waterman · river livery';mesh.castShadow=true;mesh.rotation.y=-PI/2;mesh.position.y=-.887;torso.add(mesh);
   return ({t,sweep,rapid})=>{
@@ -911,7 +912,7 @@ function contact(root,count){
 
 export function buildMarketLife(scene,ctx,lost){
   const root=new T.Group();root.name='Bridge Row · market life';scene.add(root);
-  const cloth=new T.MeshStandardMaterial({map:livery(ctx),vertexColors:true,roughness:.91,side:T.DoubleSide});
+  const cloth=new LitSurface({map:livery(ctx),vertexColors:true,roughness:.91,side:T.DoubleSide});
   // Small warm bounce from the stalls. No scene lights, fog or global shader
   // changes. The street's skylight and shadows still do the modelling.
   const fill={value:0};

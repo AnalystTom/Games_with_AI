@@ -1,6 +1,7 @@
 // Three London coachbuilders. Metres, nose -Z. One rigid joint per vertex:
 // body, offside door, wipers and four hubs. The shadow pass uses the same rig.
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 import {seatRails} from './kerb.mjs';
 const {PI,sin,cos,abs,min,max}=Math, sides=[-1,1];
 const seq=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n,i)),mix=(a,b,t)=>a+(b-a)*t;
@@ -365,7 +366,7 @@ function model(kind,low,compact){
 // Share the Standard lighting, sun shadows and London panorama. A second
 // reflection lobe gives lacquer and wet glass the passing high street.
 function finish(u,panes=false,depth=false){
- const mat=depth?new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}):new T.MeshStandardMaterial({vertexColors:true,transparent:panes,depthWrite:!panes});
+ const mat=depth?new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}):new LitSurface({vertexColors:true,transparent:panes,depthWrite:!panes});
  mat.side=T.DoubleSide;mat.forceSinglePass=true;
  mat.customProgramCacheKey=()=>`kerb-${panes}-${depth}`;
  mat.onBeforeCompile=q=>{

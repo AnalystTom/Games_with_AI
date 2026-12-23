@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {LitMatte,LitSurface} from './pbr.mjs';
 import {rotation as yaw,baseX,baseZ,pontoons} from './waterloo.mjs';
 
 // Survey: © OpenStreetMap contributors (ODbL), ways 4373995, 315860437,
@@ -121,7 +122,7 @@ const world=new Frame();
 // reflections). Preserve subpixel wire coverage there: project a thin ribbon,
 // then integrate its width over a pixel rather than dropping alternate pixels.
 function wireMaterial(dusk){
-  const mat=new T.MeshLambertMaterial({vertexColors:true,transparent:true,side:T.DoubleSide,depthWrite:false});
+  const mat=new LitMatte({vertexColors:true,transparent:true,side:T.DoubleSide,depthWrite:false});
   mat.forceSinglePass=true;
   const viewport=new T.Vector4();
   mat.onBeforeRender=renderer=>renderer.getCurrentViewport(viewport);
@@ -157,9 +158,9 @@ function materialBank(ctx){
     if(repeat)tex.wrapS=tex.wrapT=T.RepeatWrapping;
     return tex;
   }
-  const lit=[],lambert=(params={})=>new T.MeshLambertMaterial({vertexColors:true,...params});
+  const lit=[],lambert=(params={})=>new LitMatte({vertexColors:true,...params});
   function luminous(m,c,k){m.emissive.setHex(c);m.emissiveIntensity=0;lit.push([m,k]);return m}
-  const metal=(params={})=>new T.MeshStandardMaterial({vertexColors:true,roughness:.48,metalness:.13,...params});
+  const metal=(params={})=>new LitSurface({vertexColors:true,roughness:.48,metalness:.13,...params});
   const back=T.DoubleSide;
   const glass=metal({color:0x799fb1,transparent:true,depthWrite:false,opacity:.55,roughness:.14,metalness:.19});
   // A horizon reflection, independent of availability of an environment map.

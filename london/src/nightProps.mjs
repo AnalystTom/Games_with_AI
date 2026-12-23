@@ -1,6 +1,7 @@
 // A delivery ramp, stacked timber skids and two trenches under repair.
 // Footing, pedestrian clearance and trim share the same four footprints.
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 import {routes,hurdles,lineAt,surface,pickup} from './caper.mjs';
 import {clamp,rng} from './city.mjs';
 import {doorLeaf} from './cabRide.mjs';
@@ -17,8 +18,8 @@ function works(root){
   for(let i=0;i<1700;i++){c.fillStyle=r()>.5?'#15202736':'#eee5dc55';c.fillRect(r()*w,r()*h,.6+r()*3,.4+r()*2)}
  });
  const label=new T.MeshBasicMaterial({map:crate,color:0x9d927e,side:T.DoubleSide});
- const silver=new T.MeshStandardMaterial({metalness:.37,roughness:.32,emissive:0x0c1015});
- const wood=new T.MeshStandardMaterial({roughness:.65,emissive:0x0e0906});
+ const silver=new LitSurface({metalness:.37,roughness:.32,emissive:0x0c1015});
+ const wood=new LitSurface({roughness:.65,emissive:0x0e0906});
  for(const mat of [wood,silver])mat.onBeforeCompile=shader=>{
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
    vec3 localNormal=inverseTransformDirection(normal,viewMatrix);

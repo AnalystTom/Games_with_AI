@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {transient} from './pbr.mjs';
 import {bank, rng} from './city.mjs';
 
 // One byte per metre over the playable survey. Scan the road polygons once,
@@ -320,6 +321,7 @@ export function buildCloudburst(scene,ctx) {
       vertexShader:bolt?boltVS:weatherVS,fragmentShader:bolt?boltFS:weatherFS,
       transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide,forceSinglePass:true,
       premultipliedAlpha:bolt});
+    if(!bolt)transient(material);
     const mesh=new T.Mesh(g,material);mesh.name=name;mesh.frustumCulled=false;mesh.renderOrder=bolt?1:5;
     group.add(mesh);
     let count=g.instanceCount;

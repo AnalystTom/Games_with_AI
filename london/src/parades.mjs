@@ -2,6 +2,7 @@
 // shop recess, two planes of stock, a signwriter's fascia and a run of bays.
 // Everything, including the lettering, is drawn here; no font or image loads.
 import * as T from 'three';
+import {LitMatte} from './pbr.mjs';
 import {addresses,letter,fascia} from './shopSigns.mjs';
 const {PI,cos,sin,min,max,round,floor,ceil,abs}=Math;
 const stream=s=>()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);
@@ -589,7 +590,7 @@ function paintBook(compact){
 // gutters don't bleed across a row while walking along it at a grazing angle.
 const PAINT=0, INK=1, SASH=2, OFFICE=3, ROOM=4, STOCK=5, SIGN=6, LACE=7, LAMP=8, FESTOON=9, BLIND=10, DOOR=11;
 function finish(ctx,map){
- const m=new T.MeshLambertMaterial();m.name='Parades • shop glass and London stock';
+ const m=new LitMatte();m.name='Parades • shop glass and London stock';
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{paradeDusk:ctx.u.night,paradeBook:{value:map},paradeStone:{value:ctx.tex('paving')}});
   s.vertexShader=`

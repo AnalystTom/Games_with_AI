@@ -3,13 +3,14 @@
 // U runs uphill and V to the side. The flattened landing meets the survey
 // opening, not the back of a parapet. Colour is carried in the instance data.
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 const {sin,cos,sqrt,hypot,atan2,PI}=Math;
 const oak=0x71402a,teak=0xb57a4b,rail=0x7c321d,iron=0x123558,azure=0x247491,
  gold=0xd6a04a,light=0xf5dda3,cherry=0x922327,bronze=0x77552b,antique=0x332e2f;
 export function gallery(scene,height,run,stairs){
  const group=new T.Group();group.name='Gallery · grand stairs & draped cords';scene.add(group);
- const paint=new T.MeshStandardMaterial({metalness:.081,roughness:.619});
- const metal=new T.MeshStandardMaterial({metalness:.438,roughness:.34});
+ const paint=new LitSurface({metalness:.081,roughness:.619});
+ const metal=new LitSurface({metalness:.438,roughness:.34});
  const box=new T.BoxGeometry(),pole=new T.CylinderGeometry(1,1,1,7),ball=new T.SphereGeometry(1,9,6);
  const lists=new Map(),o=new T.Object3D(),matrix=new T.Matrix4();
  function item(key,shape,mat,x,y,z,w,h,d,c,a=0,b=0){

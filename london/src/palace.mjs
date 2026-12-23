@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {LitMatte,LitSurface} from './pbr.mjs';
 
 // Palace of Westminster. Metric setting-out from the supplied OpenStreetMap
 // extract (© OpenStreetMap contributors); drawn details after the restored
@@ -389,11 +390,11 @@ export function buildPalace(scene,ctx) {
   const dials={value:new T.Vector4()};
   const [details,lamps]=tracery(random);
   const mats=[
-    new T.MeshLambertMaterial({vertexColors:true,map:ashlar}),
-    new T.MeshStandardMaterial({vertexColors:true,map:lead,roughness:.67,metalness:.21}),
-    new T.MeshStandardMaterial({vertexColors:true,roughness:.32,metalness:.35}),
-    new T.MeshLambertMaterial({vertexColors:true,map:details,emissiveMap:lamps,alphaTest:.3,side:T.DoubleSide}),
-    new T.MeshStandardMaterial({map:enamel,emissiveMap:enamel,roughness:.61})
+    new LitMatte({vertexColors:true,map:ashlar}),
+    new LitSurface({vertexColors:true,map:lead,roughness:.67,metalness:.21}),
+    new LitSurface({vertexColors:true,roughness:.32,metalness:.35}),
+    new LitMatte({vertexColors:true,map:details,emissiveMap:lamps,alphaTest:.3,side:T.DoubleSide}),
+    new LitSurface({map:enamel,emissiveMap:enamel,roughness:.61})
   ];
   // Night flood lamps add indirect light, rather than replacing the material:
   // retain the cool roofs, the occlusion in each reveal and the cut stone colour.

@@ -3,6 +3,7 @@
 // Fowler, The Crystal Palace (1851), pp.34-60, 84-86; especially plates 37-39,
 // 48, 55 and 58. The three horizontal datums follow Britannica, 8th edition.
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 
 const ft=.3048, B=24*ft, D=B/3, R=1.5*B, E=2.5*B, L=38.5*B, Z=8.5*B;
 const H=44*ft, N=64*ft, S=72*ft, PI=Math.PI, {cos,sin,abs}=Math;
@@ -223,7 +224,7 @@ function crownGlass(ctx){
 }
 
 function flooring(){
-  const m=new T.MeshStandardMaterial({color:0xbda17b,roughness:.64,side:T.DoubleSide});
+  const m=new LitSurface({color:0xbda17b,roughness:.64,side:T.DoubleSide});
   m.customProgramCacheKey=()=> 'tongued-boards-1851';
   m.onBeforeCompile=s=>{
     s.vertexShader='varying vec2 deal;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -844,11 +845,11 @@ function screens(k,s){
 export function glasshouse(root,ctx,hall){
   const atlas=foundry();
   const paint={vertexColors:true,side:T.DoubleSide,roughness:.47,metalness:.115};
-  const materials={iron:new T.MeshStandardMaterial(paint),glass:crownGlass(ctx),wood:flooring(),
-    print:new T.MeshStandardMaterial({...paint,map:atlas,alphaTest:.36,metalness:.052}),
-    flags:new T.MeshStandardMaterial({...paint,map:atlas,roughness:.85,metalness:0}),
-    silk:new T.MeshStandardMaterial({...paint,roughness:.643,metalness:0}),
-    linen:new T.MeshStandardMaterial({...paint,roughness:.94,metalness:0,emissive:0xfff6e1,emissiveIntensity:.282,transparent:true,opacity:.643,depthWrite:false})};
+  const materials={iron:new LitSurface(paint),glass:crownGlass(ctx),wood:flooring(),
+    print:new LitSurface({...paint,map:atlas,alphaTest:.36,metalness:.052}),
+    flags:new LitSurface({...paint,map:atlas,roughness:.85,metalness:0}),
+    silk:new LitSurface({...paint,roughness:.643,metalness:0}),
+    linen:new LitSurface({...paint,roughness:.94,metalness:0,emissive:0xfff6e1,emissiveIntensity:.282,transparent:true,opacity:.643,depthWrite:false})};
   materials.linen.forceSinglePass=true;
   materials.linen.customProgramCacheKey=()=> 'calico-transmission';
   materials.linen.onBeforeCompile=sh=>{

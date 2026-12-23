@@ -1,6 +1,7 @@
 // The getaway cab waits in a separate lay-by on the plaza side. Vehicle,
 // passenger door, kerb camera and character all sample this same curve.
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 import {clamp} from './city.mjs';
 const {PI,sin,cos,min,max,atan2}=Math;
 export const cabStop=[-43.6,7.075];
@@ -68,8 +69,8 @@ export function doorLeaf(scene){
  // covers the fleet's fixed panel only for the two instants of boarding.
  const body=new T.Group(),hinge=new T.Group(),inset=new T.Group();body.add(hinge,inset);scene.add(body);
  const box=new T.BoxGeometry(),parts=[];
- const finish=new T.MeshStandardMaterial({color:0x141920,metalness:.32,roughness:.31,emissive:0x070a0c});
- const chrome=new T.MeshStandardMaterial({color:0xdce0df,roughness:.27,metalness:.48,emissive:0x232830});
+ const finish=new LitSurface({color:0x141920,metalness:.32,roughness:.31,emissive:0x070a0c});
+ const chrome=new LitSurface({color:0xdce0df,roughness:.27,metalness:.48,emissive:0x232830});
  const cavity=new T.MeshBasicMaterial({color:0x080c10}),window=new T.MeshBasicMaterial({color:0x27374a,transparent:true,opacity:.57});
  const light=new T.MeshBasicMaterial({color:0xffda94});
  const piece=(parent,mat,x,y,z,w,h,d)=>{const b=new T.Mesh(box,mat);b.scale.set(w,h,d);b.position.set(x,y,z);parent.add(b);parts.push(b);return b};

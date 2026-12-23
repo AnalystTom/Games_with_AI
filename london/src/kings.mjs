@@ -2,6 +2,7 @@
 // Set out in metres from © OpenStreetMap contributors (ODbL 1.0). Elevations,
 // interior, railway, shop windows and signwriting are original interpretations.
 import * as T from 'three';
+import {LitMatte,LitSurface} from './pbr.mjs';
 
 const {PI, sin, cos, hypot, atan2, sqrt, abs, max, min, round} = Math;
 const TAU=2*PI, HALF=PI*.5, white=0xffffff, cream=0xe3d5b9, lead=0x42444a,
@@ -242,8 +243,8 @@ function finishes(ctx,map){
  const options={vertexColors:true,side:T.DoubleSide};
  const base=(o={})=>new T.MeshBasicMaterial({...options,...o});
  const blocks=ctx.tex('kingsStocks');blocks.wrapT=blocks.wrapS=T.RepeatWrapping;blocks.anisotropy=8;
- const stocks=new T.MeshStandardMaterial({...options,map:blocks,bumpMap:blocks,bumpScale:.011,roughness:.86});
- const stone=new T.MeshLambertMaterial(options),iron=new T.MeshStandardMaterial({...options,roughness:.47,metalness:.29});
+ const stocks=new LitSurface({...options,map:blocks,bumpMap:blocks,bumpScale:.011,roughness:.86});
+ const stone=new LitMatte(options),iron=new LitSurface({...options,roughness:.47,metalness:.29});
  // Rain streaks, soot above the plinth and pools of light from the stone uplighters.
  for(const mat of [stocks,stone]){
   mat.customProgramCacheKey=()=>mat===stocks?'kx-stocks':'kx-dressings';
@@ -268,7 +269,7 @@ function finishes(ctx,map){
  }
  // Two-sided, through-lit iron and glass roof. The colours are specified at the
  // ribs, so even the shaded side catches light from the skylight and light wells.
- const shell=new T.MeshLambertMaterial({...options,emissive:0x292e38});
+ const shell=new LitMatte({...options,emissive:0x292e38});
  shell.onBeforeCompile=s=>{
   s.uniforms.kNight=ctx.u.night;
   s.fragmentShader='uniform float kNight;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -305,7 +306,7 @@ function finishes(ctx,map){
  }
  const contact=fade(false);contact.color.set(0x0c1015);contact.opacity=.52;
  const tile=ctx.tex('paving');tile.wrapS=tile.wrapT=T.RepeatWrapping;tile.anisotropy=6;
- const floor=new T.MeshStandardMaterial({...options,map:tile,roughness:.458,metalness:.074,emissive:0x11141b});
+ const floor=new LitSurface({...options,map:tile,roughness:.458,metalness:.074,emissive:0x11141b});
  return {stocks,stone,iron,shell,lights,lettering,glass,contact,pool:fade(true),floor,rooms:base({map,alphaTest:.42})};
 }
 

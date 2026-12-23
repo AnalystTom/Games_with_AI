@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 
 // Foreign avenue. Both pieces are designed looking into the counter from local +Z.
 // Catalogue III (1851) 1197, 879; Brewster, The Stereoscope, ch. IV, figs. 14 & 16.
@@ -22,11 +23,13 @@ const smooth = x => x<=0 ? 0 : x>=1 ? 1 : x*x*(3-2*x);
 // light/dark belts of the nave in polished metal. No environment pass or readback.
 function polish(atlas) {
   atlas.anisotropy = 4;
-  const mat = new T.MeshPhongMaterial({map:atlas,vertexColors:true,specular:0x090705,shininess:28});
+  const mat = new LitSurface({map:atlas,vertexColors:true,roughness:.6});
   mat.onBeforeCompile = shader => {
     shader.vertexShader = 'attribute float lustre; varying float polish;\n' + shader.vertexShader
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n polish = lustre;');
-    shader.fragmentShader = 'varying float polish;\n' + shader.fragmentShader.replace('#include <envmap_fragment>', `
+    shader.fragmentShader = 'varying float polish;\n' + shader.fragmentShader
+      .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nroughnessFactor=mix(.6,.24,polish);metalnessFactor=.4*polish;')
+      .replace('#include <opaque_fragment>', `
       vec3 ray = inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
       float sky = smoothstep(.05,.42,ray.y);
       float band = smoothstep(.68,.78,ray.y) - smoothstep(.82,.93,ray.y);
@@ -34,6 +37,7 @@ function polish(atlas) {
       vec3 tint = mix(diffuseColor.rgb, vec3(1.,.943,.84), .22);
       outgoingLight = outgoingLight*(1. - polish*(.42 - .28*sky)) +
         polish*polish*tint*(.12 + .22*sky + .65*band + rib*(.11+.57*sky));
+      #include <opaque_fragment>
     `);
   };
   return mat;

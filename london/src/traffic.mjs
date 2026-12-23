@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 import {betweenCamera} from './kerb.mjs';
 
 // All models face +X in their own space. Local +Z is the driver's side;
@@ -99,7 +100,7 @@ class Skin {
 // A small, view-dependent horizon reflection supplements Standard's environment
 // lighting. The reflected parapet, sky and lamp standards move in world space.
 function finish(map,night,windowPass,skyline,blinds) {
-  const material=new T.MeshStandardMaterial({map,vertexColors:true,side:T.DoubleSide,
+  const material=new LitSurface({map,vertexColors:true,side:T.DoubleSide,
     transparent:windowPass,depthWrite:!windowPass,roughness:1,metalness:1});
   material.forceSinglePass=true;
   material.customProgramCacheKey=()=>`london-traffic-${windowPass}`;

@@ -1,6 +1,7 @@
 // Common driving model for the compact and the joined city's kerbside cars.
 // Metres, seconds; the nose is -Z, positive yaw turns right, speed is signed.
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {clamp} from './city.mjs';
 import {resetFeet,lowObstacle} from './stride.mjs';
@@ -630,7 +631,7 @@ function wheelGeometry(){
 // reflection atlas is the fleet's own; infer moving bridge uprights from each
 // reflected ray instead of spinning a static environment with the body.
 function enamel(uniforms,panes){
- const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,transparent:panes,depthWrite:!panes});
+ const mat=new LitSurface({vertexColors:true,side:T.DoubleSide,transparent:panes,depthWrite:!panes});
  mat.forceSinglePass=true;mat.customProgramCacheKey=()=>`seven-${panes}`;
  mat.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,uniforms);
@@ -711,7 +712,7 @@ function plates(parent){
  label(-.347,.526,1.572,.142,.093,0,532,512,328);
  label(.349,.683,1.572,.142,.087,512,532,512,328);
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
- const mat=new T.MeshStandardMaterial({map:tex,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:.211,roughness:.39,alphaTest:.37});
+ const mat=new LitSurface({map:tex,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:.211,roughness:.39,alphaTest:.37});
  const mesh=new T.Mesh(g,mat);mesh.name='GTS 7 • pressed registration and country oval';parent.add(mesh);
 }
 

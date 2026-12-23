@@ -1,6 +1,7 @@
 // Hyde Park, summer 1851. The 24 ft grid comes from the exhibition accounts.
 // These are local theatrical coordinates, not a recovered survey of the park.
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 import {clamp} from './city.mjs';
 import {gallery} from './gallery.mjs';
 export const bay=7.3152;
@@ -43,7 +44,7 @@ function inside(x,z,r){
  return (z>17.25+r&&z<20.85-r&&x>-12.8&&x<-8.1)||(x<-54.35-r&&x>-57.95+r&&z<12.8&&z>8.1);
 }
 function boards(root){
- const plank=new T.MeshStandardMaterial({color:0xbea781,roughness:.684,metalness:.021});
+ const plank=new LitSurface({color:0xbea781,roughness:.684,metalness:.021});
  plank.onBeforeCompile=s=>{
   s.vertexShader='varying vec3 hallPos;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
   hallPos=(modelMatrix*vec4(transformed,1.)).xyz;`);

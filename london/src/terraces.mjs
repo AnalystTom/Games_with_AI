@@ -4,6 +4,7 @@
 // tools/terracesSurvey.py for projection, relation members and simplification.
 // Heights are estimates; elevations and ornament are drawn interpretations.
 import * as T from 'three';
+import {LitMatte} from './pbr.mjs';
 const {PI,cos,sin,hypot,round,min,max,ceil}=Math, TAU=PI*2;
 
 // Generated plan: R78284, R78291, R8244903 and their inner rings, followed
@@ -82,7 +83,7 @@ for(const path of railways)for(let i=1;i<path.length;i++){
 // pools of shop light, a reflected cornice line and weathering all share it.
 function paint(ctx,night){
  const book=ctx.tex('terraces');book.anisotropy=6;
- const mat=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true});
+ const mat=new LitMatte({side:T.DoubleSide,vertexColors:true});
  mat.name='Terraces • Portland stone, soot, lead and mahogany';
  mat.customProgramCacheKey=()=> 'westminster-terraces-1';
  mat.onBeforeCompile=sh=>{

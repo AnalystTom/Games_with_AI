@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 
 // F. & C. Osler, Hyde Park, 1851. Proportions from C.-M. Ferrier's salted
 // paper print (RCIN 2800080) and the V&A stereo view O1049545. Each tier
@@ -258,7 +259,7 @@ function cutGlass(compact) {
 // director's sun, shadow mask, AO and colour space conversion intact.
 function trim(tone,env) {
   const metal=tone==='brass';
-  const material=new T.MeshStandardMaterial({roughness:metal ? .25 : .36,metalness:metal ? .56 : .09,vertexColors:true});
+  const material=new LitSurface({roughness:metal ? .25 : .36,metalness:metal ? .56 : .09,vertexColors:true});
   material.onBeforeCompile=s=>{
     s.uniforms.hallLight={value:env};
     s.fragmentShader='uniform sampler2D hallLight;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
@@ -344,7 +345,7 @@ function foundation(mesh,env) {
   const band=new T.RingGeometry(4.1,4.322,216,1);
   for(let i=0;i<band.attributes.uv.count;i++) band.attributes.uv.setXY(i,(i%217)/6,i<217?0:1);
   band.rotateX(-PI/2); band.translate(0,.323,0);
-  const inlay=new T.MeshStandardMaterial({map,roughness:.29,metalness:.22});
+  const inlay=new LitSurface({map,roughness:.29,metalness:.22});
   inlay.onBeforeCompile=s=>{
     s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
       #include <map_fragment>

@@ -1,6 +1,7 @@
 // Oxford Circus, the Christmas windows. Footprints and local control points:
 // © OpenStreetMap contributors, ODbL. The festive shop fit-outs are imagined.
 import * as T from 'three';
+import {LitMatte,LitSurface} from './pbr.mjs';
 import {rng,District} from './city.mjs';
 const {PI,sin,cos,hypot,atan2,round,floor,max,min}=Math, TAU=PI*2;
 const mix=(a,b,k)=>a+(b-a)*k;
@@ -377,7 +378,7 @@ function lettering(compact){
 function workshop(scene,ctx){
  const decor=art(ctx.compact),type=lettering(ctx.compact),R=rng(170912),blocks=[],blockers=[],omit=[];
  const atlas=decor.images,lit=(params={})=>new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,...params});
- const stone=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true});
+ const stone=new LitMatte({side:T.DoubleSide,vertexColors:true});
  const grain=ctx.tex('paving');grain.wrapS=grain.wrapT=T.RepeatWrapping;
  stone.onBeforeCompile=sh=>{
   Object.assign(sh.uniforms,{night:ctx.u.night,grain:{value:grain}});
@@ -400,7 +401,7 @@ function workshop(scene,ctx){
     totalEmissiveRadiance+=night*diffuseColor.rgb*(vec3(.088,.104,.138)+vec3(.88,.473,.155)*band*wash);
   `);
  };
- const metal=new T.MeshStandardMaterial({vertexColors:true,metalness:.37,roughness:.32,side:T.DoubleSide});
+ const metal=new LitSurface({vertexColors:true,metalness:.37,roughness:.32,side:T.DoubleSide});
  const add={map:decor.map,blending:T.AdditiveBlending,depthWrite:false,transparent:true,forceSinglePass:true};
  const glints=lit(add);
  glints.onBeforeCompile=sh=>{

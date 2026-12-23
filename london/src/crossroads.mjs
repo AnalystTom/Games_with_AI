@@ -3,6 +3,7 @@
 // Everything is made locally. In particular the moving screens are NOT video textures:
 // one static sheet of original artwork and a time uniform serve both junctions.
 import * as T from 'three';
+import {LitMatte} from './pbr.mjs';
 
 const { PI, cos, sin, sqrt, abs, max, min, floor, hypot } = Math;
 const tau=2*PI, half=PI/2, white=0xffffff, ink=0x17202c, iron=0x35414b, brass=0xc4985a,
@@ -462,7 +463,7 @@ function materials(ctx,press,boards,random){
   };
   return m;
  }
- const wall=shader(new T.MeshLambertMaterial({...standard,map:masonry(random)}),'wall',`
+ const wall=shader(new LitMatte({...standard,map:masonry(random)}),'wall',`
   #include <color_fragment>
   vec2 uvB=vMapUv;
   float surface=texture2D(map,uvB).r;
@@ -478,7 +479,7 @@ function materials(ctx,press,boards,random){
   wash+=.32*smoothstep(30.,39.,y);
   totalEmissiveRadiance+=xcNight*diffuseColor.rgb*vec3(1.,.63,.34)*wash;
  `,'','#include <map_fragment>\n\t#include <color_fragment>');
- const solid=shader(new T.MeshLambertMaterial(standard),'trim',`#include <color_fragment>
+ const solid=shader(new LitMatte(standard),'trim',`#include <color_fragment>
   float y=xcPos.y;
   float station=1.-smoothstep(-450.,-407.,xcPos.z);
   float led=1.-smoothstep(5.,19.,abs(y-9.));
