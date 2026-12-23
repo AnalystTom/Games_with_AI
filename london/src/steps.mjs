@@ -1,12 +1,13 @@
 // A sheet of tiny, separately moving drops above the player's landing patch.
 // Reuse the same GPU buffers across all modern walking districts.
 import * as T from 'three';
+import {transient} from './pbr.mjs';
 import {rng,clamp} from './city.mjs';
 export function splash(root){
  const n=83,rand=rng(6291788),g=new T.BufferGeometry(),arr=new Float32Array(n*9);
  g.setAttribute('position',new T.BufferAttribute(arr,3).setUsage(T.DynamicDrawUsage));
  const material=new T.MeshBasicMaterial({side:T.DoubleSide,transparent:true,opacity:.8,depthWrite:false});
- material.forceSinglePass=true;
+ material.forceSinglePass=true;transient(material);
  const particles=new T.Mesh(g,material);particles.frustumCulled=false;particles.visible=false;particles.name='Footfalls · rain on flagstones';root.add(particles);
  const seeds=Array.from({length:n},(_,i)=>{const a=6.283*rand();return {dx:Math.sin(a),dz:Math.cos(a),s:.35+1.86*rand(),v:.17+2.32*rand()**1.3,k:.005+.01*rand(),left:i%2?1:-1}});
  return (trip,state)=>{

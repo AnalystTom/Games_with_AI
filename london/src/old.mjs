@@ -1,6 +1,7 @@
 // Old Street • an evening between showers. Survey basis © OpenStreetMap contributors, ODbL.
 // Local metres, X east, Z south. Original graphics are drawn once, not fetched at runtime.
 import * as T from 'three';
+import {LitMatte,LitSurface} from './pbr.mjs';
 import {District} from './city.mjs';
 
 const {sin,cos,PI,hypot,atan2,round,floor,max,min}=Math, TAU=2*PI;
@@ -64,7 +65,7 @@ function shell(mesh,line,lo,hi,col,top=col){
 
 // Faceted sky reflections and a second, recessed plane for blinds, lit ceilings and inhabited rooms.
 function curtain(ctx){
- const m=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.22,metalness:.42,vertexColors:true});
+ const m=new LitSurface({side:T.DoubleSide,roughness:.22,metalness:.42,vertexColors:true});
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{dusk:ctx.u.night,clearSky:ctx.u.day,skyEC:ctx.u.sky,cloudEC:ctx.u.clouds,sunEC:ctx.u.sun,showerEC:ctx.u.shower});
   s.vertexShader='varying vec3 locEC,nEC;varying vec2 bayEC;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n locEC=position;nEC=normal;bayEC=uv;');
@@ -148,7 +149,7 @@ function curtain(ctx){
  };return m;
 }
 function masonry(ctx){
- const m=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true});const tile=ctx.tex('paving');tile.wrapT=tile.wrapS=T.RepeatWrapping;
+ const m=new LitMatte({side:T.DoubleSide,vertexColors:true});const tile=ctx.tex('paving');tile.wrapT=tile.wrapS=T.RepeatWrapping;
  m.onBeforeCompile=s=>{
   s.uniforms.gritEC={value:tile};s.vertexShader='varying vec2 course;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncourse=uv;');
   s.fragmentShader=`varying vec2 course;uniform sampler2D gritEC;float brickEC(vec2 q){vec3 f=fract(vec3(q.xyx)*.1031);f+=dot(f,f.yzx+33.33);return fract((f.x+f.y)*f.z);}
@@ -166,7 +167,7 @@ function masonry(ctx){
 // Clip the paint at the actual kerbs. A marking can cross both the pavement and a
 // depressed lane in one pass; the narrow islands between them must stay visible.
 function roadPainter(ctx,data,survey,make){
- const mat=new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.51,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+ const mat=new LitSurface({side:T.DoubleSide,vertexColors:true,roughness:.51,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  const grit=ctx.tex('tarmac');grit.wrapT=grit.wrapS=T.RepeatWrapping;
  mat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{gritOS:{value:grit},wetOS:ctx.u.wet,duskOS:ctx.u.night,roadVP:ctx.u.roadVP,roadMirror:ctx.u.roadMirror,mirror:ctx.u.mirror});
@@ -371,15 +372,15 @@ export function buildWalk(scene,ctx,data){
  function replace(id,line=stock.get(id)){omit.push(id);if(line)blocks.push(line);return line}
  const skins=[],make=(...args)=>{const m=new Skin(...args);skins.push(m);return m};
  const props={side:T.DoubleSide,vertexColors:true},art=artwork(),{patch,text,word,rect,circle}=art,prints=murals(art);
- const base=make('Cast stone & painted steel',new T.MeshLambertMaterial(props));
- const detail=make('Hardware',new T.MeshLambertMaterial(props),false);
- const steel=make('Wet aluminium',new T.MeshStandardMaterial({...props,roughness:.37,metalness:.45}));
+ const base=make('Cast stone & painted steel',new LitMatte(props));
+ const detail=make('Hardware',new LitMatte(props),false);
+ const steel=make('Wet aluminium',new LitSurface({...props,roughness:.37,metalness:.45}));
  const windows=make('Changing skies',curtain(ctx));
- const glass=make('Balustrades',new T.MeshStandardMaterial({...props,transparent:true,depthWrite:false,opacity:.37,metalness:.25,roughness:.23}),false);
+ const glass=make('Balustrades',new LitSurface({...props,transparent:true,depthWrite:false,opacity:.37,metalness:.25,roughness:.23}),false);
  const masonryEC=make('London stocks',masonry(ctx));
  const lights=make('Lightboxes',new T.MeshBasicMaterial(props),false);
  const signage=make('Wayfinding & type',new T.MeshBasicMaterial({...props,map:art.texture}),false);
- const painted=make('Screenprints',new T.MeshLambertMaterial({...props,map:art.texture,emissive:0xffeddf,emissiveMap:art.texture,emissiveIntensity:.15}),false);
+ const painted=make('Screenprints',new LitMatte({...props,map:art.texture,emissive:0xffeddf,emissiveMap:art.texture,emissiveIntensity:.15}),false);
  const {motion,m}=display(ctx),screen=make('Interchange • live',m,false);
  const world=frame(0,0),lamp=new T.Color(2.2,1.65,.89),led=new T.Color(1.62,2.01,2.34);
  // Local pools of spill on the pavement without adding a bank of real-time point lights.
@@ -858,7 +859,7 @@ export function buildWalk(scene,ctx,data){
   // At the loading ramp the player passes within a couple of metres of the
   // rotunda. Model the circular counter behind clear panes: the view slides
   // between real pendants, crockery and seats, not a repeated office texture.
-  const clear=make('Coffee house · curved panes',new T.MeshStandardMaterial({...props,transparent:true,opacity:.19,depthWrite:false,roughness:.135,metalness:.24,envMapIntensity:1.2}),false);
+  const clear=make('Coffee house · curved panes',new LitSurface({...props,transparent:true,opacity:.19,depthWrite:false,roughness:.135,metalness:.24,envMapIntensity:1.2}),false);
   clear.mat.forceSinglePass=true;
   const roast=make('Coffee house · resin and copper',new T.MeshBasicMaterial(props),false);
   shell(clear,loop(4.391,48),.313,3.149,0x8ba5af);
@@ -1108,7 +1109,7 @@ export function buildWalk(scene,ctx,data){
  }
  for(const p of [[-32.24,-4.17,.74,6.27,2],[-24.35,-30.01,.051,7.36],[-4.31,-20.69,.89,7.019,2],[16.21,-.89,1.14,7.231,2],[5.91,22.78,.36,7.49],[-19.63,20.16,1.039,6.714],[-49.91,6.52,1.49,7.944],[-77.11,10.62,1.46,8.46],[-38.31,-17.51,.56,6.39,2],[-35.19,22.56,-1.17,9.52],[17.68,47.19,2.33,9.537],[41.72,8.93,-2.76,9.3],[57.35,-10.27,-1.61,10.37],[77.26,-38.96,1.11,8.53],[11.24,-42.77,1.89,9.93],[-14.6,-64.01,2.91,9.1],[-32.37,-78.13,-.24,8.39],[32.15,-23.39,.821,9.09],[-8.61,66.09,-.06,8.71],[1.67,90.21,3.11,8.5],[-60.23,22.66,-1.71,8.79],[-99.23,14.71,1.45,8.9]])light(...p);
  const lamps=[new T.Color(3.69,.047,.032),new T.Color(3.92,1.68,.026),new T.Color(.016,2.914,1.602)];
- const lenses=make('Unlit signal glass',new T.MeshStandardMaterial({...props,metalness:.14,roughness:.283}),false);
+ const lenses=make('Unlit signal glass',new LitSurface({...props,metalness:.14,roughness:.283}),false);
  function signal(x,z,a,ped=0,tall=false){
   const f=frame(x,z,a),ground=survey.ground(x,z),height=tall?5.971:3.994;
   pillar(x,z,height-ground,.078,ink,ground-.07,7,.063);post(x,z,.108);
@@ -1155,7 +1156,7 @@ export function buildWalk(scene,ctx,data){
   q.panel(lights,0,.391,.165,.453,.338,0xffce39);sign(q,0,.73,.169,.432,.432,blueUV);post(x,z,.231);
  }
  // Rain gardens, timber stools and scattered blades of purple moor-grass.
- const sprigs=make('Rain gardens',new T.MeshLambertMaterial({...props,emissive:0x101805}),false);
+ const sprigs=make('Rain gardens',new LitMatte({...props,emissive:0x101805}),false);
  function garden(x,z,a,w,tree=0){
   const f=frame(x,z,a),depth=1.47,corners=.46;
   const ring=[[-w/2+corners,depth/2],[w/2-corners,depth/2],[w/2,.18],[w/2,-.18],[w/2-corners,-depth/2],[-w/2+corners,-depth/2],[-w/2,-.18],[-w/2,.18]].map(p=>f.pt(...p));

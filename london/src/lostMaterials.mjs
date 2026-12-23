@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 import {dice,choose,PI,TAU} from './lostMesh.mjs';
 import {paintBoards} from './lostSigns.mjs';
 
@@ -138,7 +139,7 @@ function silk(r) {
 export function makeMaterials() {
   const r=dice(1354),M={};
   function add(id,unit,opts={}) {
-    const m=new T.MeshStandardMaterial({roughness:.91,side:T.DoubleSide,vertexColors:true,...opts});
+    const m=new LitSurface({roughness:.91,side:T.DoubleSide,vertexColors:true,...opts});
     m.userData.unit=unit;M[id]=m;return m;
   }
   const wood=map(timber(r)),lime=map(plaster(r));

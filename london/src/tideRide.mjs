@@ -1,6 +1,7 @@
 // A waterman's passage, not a simulation of safe navigation. Follow the ebb
 // through the open span at 21 m, clear of the fixed scenery and moored craft.
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 import {clamp} from './city.mjs';
 import {head,upstreamStart,upstreamEnd} from './estuary.mjs';
 import {wherryCostume} from './marketLife.mjs';
@@ -98,7 +99,7 @@ export function buildWherry(work,ctx){
   line.push(new T.Vector3(1.84+(.53*r+.006*cos(3*a))*sin(a),.549+.00029*j+.005*cos(a*2.11),.012+r*cos(a)));
  }
  line.push(new T.Vector3(1.96,.592,.048),new T.Vector3(2.136,.473,-.186),new T.Vector3(2.327,.277,-.142));
- const coil=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(line),247,.0121,7,false),new T.MeshStandardMaterial({color:0xa88451,roughness:.93}));
+ const coil=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(line),247,.0121,7,false),new LitSurface({color:0xa88451,roughness:.93}));
  coil.castShadow=coil.receiveShadow=true;boat.add(coil);
  // A horn lantern clips to the prow; the waterman sits by the paired oars.
  g.lathe('wood',0x4a311d,3.26,0,[[.066,.38],[.054,.973],[.066,1.045]],8);

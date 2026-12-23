@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 
 // Westminster Bridge, Thomas Page / Charles Barry, 1862. Dimensions in the
 // game's flat deck frame, not the slightly oblique OSM carriageway. Relief and
@@ -541,7 +542,7 @@ export function buildBridge(scene,ctx) {
   };
   const patina=tex('bridgePatina'), enamel=tex('bridgeCast'), paintMap=tex('bridgePaint');
   function surface(map,roughness,metalness=0,extra={}) {
-    return new T.MeshStandardMaterial({map,vertexColors:true,roughness,metalness,side:T.DoubleSide,...extra});
+    return new LitSurface({map,vertexColors:true,roughness,metalness,side:T.DoubleSide,...extra});
   }
   const material={
     road:ctx.road, paving:ctx.paving,

@@ -3,6 +3,7 @@
 // One indexed surface per cut and distance; the people wearing it share
 // neither a pose nor a palette. Metres throughout, except for the face study.
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 const {abs,sin,cos,atan2,hypot,sqrt,PI,min,max,exp,floor}=Math, TAU=2*PI;
 const sat=x=>max(0,min(1,x)),lerp=(x,y,a)=>x+(y-x)*a;
 function smooth(a,b,x){const t=sat((x-a)/(b-a));return t*t*(3-2*t)}
@@ -558,7 +559,7 @@ const poses=`
 `;
 function wardrobe(ctx,table){
   const texture=ctx.tex('visitorsSilk');texture.anisotropy=4;
-  const silk=new T.MeshStandardMaterial({map:texture,vertexColors:true,roughness:.84,side:T.DoubleSide});
+  const silk=new LitSurface({map:texture,vertexColors:true,roughness:.84,side:T.DoubleSide});
   const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});
   function prepare(shader,lit){
     shader.uniforms.castRows={value:table};

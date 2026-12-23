@@ -1,6 +1,7 @@
 // London planes. Original procedural artwork; regenerate the three WebPs with
 // python3 london/tools/trees_art.py. Distances below are metres on a 12 m tree.
 import * as T from 'three';
+import {LitMatte,LitSurface,leafLight} from './pbr.mjs';
 
 const V = T.Vector3, up = new V(0, 1, 0);
 const tau = 2 * Math.PI;
@@ -236,7 +237,7 @@ function reflectedPlane() {
 }
 
 function foliage(map, uniforms) {
-  const land = new T.MeshLambertMaterial({map, side:T.DoubleSide, vertexColors:true, alphaTest:.39});
+  const land = new LitMatte({map, side:T.DoubleSide, vertexColors:true, alphaTest:.39});
   const depth = new T.MeshDepthMaterial({map, side:T.DoubleSide, depthPacking:T.RGBADepthPacking, alphaTest:.39});
   function wind(shader) {
     Object.assign(shader.uniforms, uniforms);
@@ -256,14 +257,13 @@ function foliage(map, uniforms) {
     wind(shader);
     // Wrapped diffuse and forward transmission use the renderer's incident
     // light *after* shadow filtering. No additive glow in shadow or at night.
-    const lambert = T.ShaderChunk.lights_lambert_pars_fragment.replace(
-      'vec3 irradiance = dotNL * directLight.color;', `
+    const lambert = leafLight(`
         float through = pow(saturate(-dot(directLight.direction,geometryViewDir)), 4.0);
         float daySun = saturate(dot(mat3(viewMatrix)*treeSun,directLight.direction)) * (1.-treeNight);
         vec3 irradiance = directLight.color * ((.19 + .81*dotNL) +
           vec3(1.22,1.01,.57) * daySun * (.12 + 1.32*through));`);
     shader.fragmentShader = 'uniform float treeNight; uniform vec3 treeSun;\n' + shader.fragmentShader
-      .replace('#include <lights_lambert_pars_fragment>', lambert)
+      .replace('#include <lights_physical_pars_fragment>', lambert)
       .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
         normal *= faceDirection;`)
       .replace('#include <map_fragment>', `#include <map_fragment>
@@ -296,7 +296,7 @@ export function buildTrees(scene, ctx, trees) {
   }
   normal.colorSpace = T.NoColorSpace;
   foliageMap.anisotropy = 2;
-  const bark = new T.MeshStandardMaterial({map:trunk, normalMap:normal, normalScale:new T.Vector2(.87,.87),
+  const bark = new LitSurface({map:trunk, normalMap:normal, normalScale:new T.Vector2(.87,.87),
     roughness:.92, vertexColors:true});
   const uniforms = {treeTime:{value:0}, treeNight:{value:0}, treeSun:{value:new V(0,1,0)}};
   const {land, depth} = foliage(foliageMap, uniforms);

@@ -1,6 +1,7 @@
 // A short, optional click-and-collect trail. Every parcel sits outside a modelled
 // shop. The player can collect it by walking there, not just opening a menu.
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 const order=[
@@ -42,7 +43,7 @@ function star(){
   return new T.ExtrudeGeometry(path,{depth:.012,bevelSize:.009,bevelThickness:.008,bevelSegments:1});
 }
 export function shoppingTrail(group,district){
-  const finish=new T.MeshStandardMaterial({vertexColors:true,roughness:.47,metalness:.31,emissive:0x221106});
+  const finish=new LitSurface({vertexColors:true,roughness:.47,metalness:.31,emissive:0x221106});
   const light=new T.MeshBasicMaterial({color:new T.Color(3.3,1.89,.54)}),gem=star();
   const props=order.map(item=>{
     const {x,z,col,yaw}=item;

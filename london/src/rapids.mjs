@@ -1,5 +1,6 @@
 // Shooting London Bridge · ebb tide, looking down the Thames (+X).
 import * as T from 'three';
+import {transient} from './pbr.mjs';
 
 import {starlings as piers,head,upstreamStart,upstreamEnd} from './estuary.mjs';
 
@@ -332,7 +333,7 @@ export function buildRapids(scene,ctx,water){
     vertexShader:surfaceVS,fragmentShader:surfaceFS,transparent:true,depthWrite:true
   }));
   surface.receiveShadow=true;
-  const spray=new T.Points(droplets(level),new T.ShaderMaterial({uniforms,vertexShader:sprayVS,fragmentShader:sprayFS,transparent:true,depthWrite:false}));
+  const spray=new T.Points(droplets(level),transient(new T.ShaderMaterial({uniforms,vertexShader:sprayVS,fragmentShader:sprayFS,transparent:true,depthWrite:false})));
   surface.name='Shooting the bridge · hydraulic jumps';spray.name='Starling spray';
   surface.renderOrder=-3;spray.renderOrder=-2;
   spray.onBeforeRender=r=>{r.getCurrentViewport(viewport);uniforms.screenHeight.value=viewport.w;};

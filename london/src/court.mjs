@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {LitMatte} from './pbr.mjs';
 
 // CROWN • Victoria Embankment, looking upstream from Hungerford.
 // Plan survey © OpenStreetMap contributors, ODbL 1.0, Geofabrik Greater London,
@@ -35,7 +36,7 @@ export const courtBlocks=[toBank(whitehall),toBank(club),owo,hotel,ministry,curt
 // window stencil; a deterministic per-room seed controls blinds & occupancy.
 function enamel(ctx,night){
  const book=ctx.tex('courtBook');book.anisotropy=4;
- const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});mat.name='Crown • Portland, granite, fired clay and Welsh slate';
+ const mat=new LitMatte({vertexColors:true,side:T.DoubleSide});mat.name='Crown • Portland, granite, fired clay and Welsh slate';
  mat.onBeforeCompile=sh=>{
   sh.uniforms.book={value:book};sh.uniforms.courtNight=night;
   sh.vertexShader='attribute vec3 design; varying vec3 motif,place;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n motif=design; place=position;');
@@ -767,7 +768,7 @@ function gardens(m,ctx,data){
  const g=new T.BufferGeometry();g.setIndex(idx);
  for(let [k,a,n] of [['position',xyz,3],['color',rgb,3],['normal',normals,3],['uv',uv,2]])g.setAttribute(k,new T.Float32BufferAttribute(a,n));
  const map=ctx.tex('treesSprays');map.anisotropy=2;
- const mat=new T.MeshLambertMaterial({map,vertexColors:true,alphaTest:.32,side:T.DoubleSide});
+ const mat=new LitMatte({map,vertexColors:true,alphaTest:.32,side:T.DoubleSide});
  const tree=new T.Mesh(g,mat);tree.name='Crown • Gardens, London planes';tree.castShadow=tree.receiveShadow=true;m.scene.add(tree);
 }
 

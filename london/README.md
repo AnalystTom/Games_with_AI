@@ -80,12 +80,20 @@ npm test
 
 `npm run build` recreates `london/build/GTS7.html`. `npm run preview` builds the lighter `london/work/live.html`. No asset generators or map downloads are needed. Tests use Chrome; set `CHROME` to its executable path outside macOS. Use a WebGL 2 implementation with hardware acceleration.
 
-- `npm test` checks both directions of the walks, camera clearance, collecting all three gifts, the bus, historical walk, timed launch, district switching and the four-picture print.
+- `npm test` checks the renderer (shader errors, exposure, stable stills, weather lighting, reduced motion, a phone and a device without float buffers), both directions of the walks, camera clearance, collecting all three gifts, the bus, historical walk, timed launch, district switching and the four-picture print.
 - `npm run test:chapters` checks the cast, launch replay, exhibition, exports and live sound graph, including the phone box and shop. Tests use both UI input and controlled simulation ticks. Vibration is checked at the API, not on hardware.
 - `npm run test:city` checks a continuous walk through all four shops, the phone, map pins, manual cash transfers, pursuit, arrest, continued play, character changes, garage, kerb recovery, cockpit and standalone Double Down. For a quick check after building a preview, run `node london/tools/test-roam.mjs` and `node london/tools/test-arcade.mjs lab desktop phone`. The latter checks all 12 bays, parking, both toys, scoring, clicks and touch events.
 - `npm run test:release` checks the full file on desktop, in a sandboxed preview and in phone emulation. Test captures and exported files go to `london/work/`.
 - `node london/tools/shoot.mjs opening eye square station lost night` takes in-engine stills. For the four other areas, run `node london/tools/test-walks.mjs` after building a preview.
 - The playable areas live in `london/src/`. Start with `main.mjs` for the render loop, `sim.mjs` for traversal and `walks.mjs` for the four districts. `oxford.mjs`, `kings.mjs`, `old.mjs` and `hill.mjs` build their individual scenes. The joined city uses `metroPlan.mjs`, `metro.mjs`, `roam.mjs` and `cityAtlas.mjs`. `cashier.mjs` and `shopfronts.mjs` make the shops; `shopSigns.mjs` paints the adjacent lettering. `arcade.mjs` and `midway.mjs` drive the toys and prizes. `kerb.mjs`, `kerbArt.mjs` and `people.mjs` coordinate the car bodies, doors and animated drivers. `precinct.mjs`, `afterHours.mjs` and `highStreetPrint.mjs` make the square and period artwork. `townCars.mjs` and `pursuit.mjs` move the live patrols. The former Night Run and its route tests are legacy material for the recording tools, not the public-facing play mode. For the cast, see `legends.mjs`; for driving, `motor.mjs`, `dashboard.mjs` and `double.mjs`; for Hyde Park, `crystal.mjs`, `hallGuide.mjs` and `impressions.mjs`. `embark.mjs` handles the boarding and delivery shots. The survey, meshes, environment maps, type and textures are in `london/assets/`.
+
+## Rendering
+
+`lens.mjs` runs the frame: planar reflections for wet streets and the river, the linear HDR scene, motion vectors, light shafts, air (ambient occlusion, contact shadows, haze), temporal anti-aliasing, bloom and the film pass (motion blur, focus, ACES tone curve, grain). `temporal.mjs` holds the motion vectors and history; `bloom.mjs` the glow.
+
+Image-based light is captured in HDR from the live sky in `outdoor.mjs`, so weather and time of day reach every surface. Build new objects from `LitMatte` or `LitSurface` in `pbr.mjs`: they add shared normal and roughness detail after a module's own `onBeforeCompile`. Rain, spray and similar one-frame effects use `transient`, so they leave no trail. Phones skip contact shadows and motion blur. Reduced motion turns motion blur off.
+
+`node london/tools/bench-render.mjs` saves stills and frame timings to `london/work/render/`.
 
 
 ## Geography, assets and limits

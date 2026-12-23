@@ -1,5 +1,6 @@
 // Runtime survey mesh. © OpenStreetMap contributors, ODbL 1.0. Local Cartesian coordinates, metres.
 import * as T from 'three';
+import {LitMatte,LitSurface} from './pbr.mjs';
 const PI=Math.PI;
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 export const rng=s=>()=>((s=Math.imul(1664525,s)+1013904223>>>0)/4294967296);
@@ -132,7 +133,7 @@ function surface(scene,polys,y,mat,name){
 // Window bays are in facade coordinates, not a grid pasted over the ground plane. Each
 // room gets its own recess, sill, sky reflection, interior parallax and occupancy seed.
 function windowMaterial(ctx){
- const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+ const mat=new LitMatte({vertexColors:true,side:T.DoubleSide});
  const masonry=ctx.tex('paving');masonry.wrapS=masonry.wrapT=T.RepeatWrapping;
  mat.onBeforeCompile=sh=>{
    sh.uniforms.lndNight=ctx.u.night;sh.uniforms.masonry={value:masonry};
@@ -180,7 +181,7 @@ const omit=new Set([123557148,204068874,367642689,367642699,367642700,367642704,
 const palettes=[[0x934f3a,0x764631,0x79463a,0x985339,0x8e7157],[0x7d858c,0x616e7b,0x99a5a5,0xa9afb2],[0xb6a58b,0xfeeac6,0xe0c8a9,0xc8c4ae,0xd6bea2],[0x938e79,0xc1b69e,0xa99179,0xc5b2a2]];
 function skyline(s,ctx,district,artists){
  const local=!!district.data.origin;
- const mat=windowMaterial(ctx),trim=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),cells=new Map();let count=0,windows=0;
+ const mat=windowMaterial(ctx),trim=new LitMatte({vertexColors:true,side:T.DoubleSide}),cells=new Map();let count=0,windows=0;
  const squares=new Set([54486345,364313092,256497249,1523801173]);
  for(let [id,h,type,line] of district.data.buildings){
   if(omit.has(id)||artists.skylineOmit?.includes(id)||artists.courtOmit?.includes(id)||artists.terracesOmit?.includes(id)||artists.buildSquare&&squares.has(id))continue;
@@ -223,7 +224,7 @@ function skyline(s,ctx,district,artists){
 }
 function quayStone(ctx){
  const tile=ctx.tex('paving');tile.wrapT=tile.wrapS=T.RepeatWrapping;
- const material=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true});
+ const material=new LitMatte({side:T.DoubleSide,vertexColors:true});
  material.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{landMap:{value:tile},quayTime:ctx.u.time});
   shader.vertexShader='varying vec3 stonePoint;varying vec2 stoneUv;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nstonePoint=position;stoneUv=uv;');
@@ -251,7 +252,7 @@ function quayStone(ctx){
 }
 function infrastructure(s,ctx,d){
  const batch=new Batch(),rail=new Batch(),signals=new Batch(),lines=new Batch(),clad=new Batch(),accent=new Batch();
- const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),metal=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,metalness:.36,roughness:.43});
+ const mat=new LitMatte({vertexColors:true,side:T.DoubleSide}),metal=new LitSurface({vertexColors:true,side:T.DoubleSide,metalness:.36,roughness:.43});
  for(let side=0;side<2;side++){
   const pts=d.river[side];
   for(let i=1;i<pts.length;i++){
@@ -344,7 +345,7 @@ export function streets(scene,ctx,district,artists){
   const [a,b]=pts[j],[x,z]=pts[i];if(Math.abs(a-100)>990||Math.abs(b)>870)continue;
   curbs.quad([a,-.253,b],[x,-.253,z],[x,.001,z],[a,.001,b],0x8f8e84);
  }
- curbs.mesh(scene,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'Cut stone kerb');
+ curbs.mesh(scene,new LitMatte({vertexColors:true,side:T.DoubleSide}),'Cut stone kerb');
  return tiles;
 }
 export function buildCity(scene,ctx,geo,artists,ground=scene){

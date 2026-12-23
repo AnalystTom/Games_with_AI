@@ -2,6 +2,7 @@
 // (India, France, Belgium, Turkey & Persia) and the views of Pugin's court.
 // The goods and their order are a staging, not a facsimile of the catalogue.
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 
 const {min,max,sin,cos,abs,PI,sqrt}=Math, turn=2*PI, sides=[-1,1];
 const swatch=(x,y,w,h,p=4)=>[(x+p)/2048,1-(y+h-p)/2048,(w-2*p)/2048,(h-2*p)/2048];
@@ -29,7 +30,7 @@ export function salons(root,ctx,hall){
  const B=hall.bay, atlas=ctx.tex('salons'), lots=[];
  // One finish channel lets a turned vase, its gilt collar and the velvet it
  // stands on share the same indexed draw, but catch the light differently.
- const finish=new T.MeshStandardMaterial({map:atlas,vertexColors:true,side:T.DoubleSide});
+ const finish=new LitSurface({map:atlas,vertexColors:true,side:T.DoubleSide});
  finish.onBeforeCompile=s=>{
   s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`float polish=vColor.a;
     float roughnessFactor=.94-.73*smoothstep(.06,.92,polish);`)

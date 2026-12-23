@@ -1,5 +1,6 @@
 // BOSSMAN’S • EC1. In metres relative to the open door. +Z faces the pavement.
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 const X=-57.5,Z=-47.45, floorY=.022, tillY=1.09;
 const {PI,cos,sin,abs,max,min}=Math, tau=2*PI;
 const ink=0x073939, petrol=0x10534d, bottle=0x12645b, iron=0x172029, black=0x10131a,
@@ -285,7 +286,7 @@ function workshop(ctx,shop,bag,merchandise,alarm){
   mat.forceSinglePass=true;return batch(name,mat,parent);
  }
  const groups={
-  masonry:finish('London stocks',4),outside:batch('Stone, slates and sashes',new T.MeshStandardMaterial({vertexColors:true,roughness:.76,side:T.DoubleSide})),
+  masonry:finish('London stocks',4),outside:batch('Stone, slates and sashes',new LitSurface({vertexColors:true,roughness:.76,side:T.DoubleSide})),
   room:finish('Shop fittings',0),metal:finish('Enamel and steel',0,'GLOSS'),grain:finish('Joinery',0,'GRAIN'),
   glass:finish('Glazing',3),tiles:finish('Polished terrazzo',2),spill:finish('Door spill',5),
   glow:finish('Hot glass',1),lit:finish('Backlit lettering',1,'PRINTED'),paper:finish('Print',0,'PRINTED'),

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {LitSurface} from './pbr.mjs';
 
 // Metres above the river. In boat space the stem points down -Z, starboard is +X.
 const WATER = -8.25, TAU = 2 * Math.PI, sides = [-1, 1];
@@ -19,7 +20,7 @@ const warm = paint(0xfff3d3,.32,0xffcd7c,3.2), white = paint(0xe1eff0,.25,0xe0fa
 const nav = [paint(0xef392c,.3,0xff1b0b,4), paint(0x28bd91,.3,0x03ff87,3)];
 
 function marinePaint(night) {
-  const mat = new T.MeshStandardMaterial({ vertexColors:true, side:T.DoubleSide });
+  const mat = new LitSurface({ vertexColors:true, side:T.DoubleSide });
   mat.onBeforeCompile = shader => {
     shader.uniforms.riverNight = night;
     shader.vertexShader = 'attribute vec4 finish; varying vec4 vFinish;\n' + shader.vertexShader

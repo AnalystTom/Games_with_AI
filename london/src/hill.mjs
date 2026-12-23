@@ -2,6 +2,7 @@
 // North up, metres. Trail junctions, the summit and furniture positions adapted
 // from the local OpenStreetMap survey (© OpenStreetMap contributors, ODbL).
 import * as T from 'three';
+import {LitMatte,LitSurface} from './pbr.mjs';
 
 const {sin,cos,PI,exp,hypot,floor,abs,max,min,sqrt}=Math, tau=2*PI, deg=PI/180;
 const V=T.Vector3, mix=(a,b,t)=>a+(b-a)*t, sat=x=>max(0,min(1,x));
@@ -63,7 +64,7 @@ class Batch {
     g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));
     g.setIndex(this.i);g.computeVertexNormals();return g;
   }
-  finish(scene,name,m=new T.MeshStandardMaterial({vertexColors:true,roughness:.79,side:T.DoubleSide}),shadows=true){
+  finish(scene,name,m=new LitSurface({vertexColors:true,roughness:.79,side:T.DoubleSide}),shadows=true){
     return add(scene,name,this.geometry(),m,shadows,shadows);
   }
 }
@@ -171,7 +172,7 @@ function turf(ctx,field){
     const t=ctx.tex(key);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=6;
     if(raw)t.colorSpace=T.NoColorSpace;return t;
   }
-  const m=new T.MeshStandardMaterial({roughness:.91});
+  const m=new LitSurface({roughness:.91});
   const uniforms={pathsMap:{value:field},lawn:{value:wrap('grass')},grit:{value:wrap('grassN',true)},stone:{value:wrap('tarmac')},...ctx.u};
   m.customProgramCacheKey=()=>'hill-meadow';
   m.onBeforeCompile=sh=>{
@@ -409,7 +410,7 @@ function skyline(scene,ctx){
   }
   // Buildings share a single facade pass. Use derivatives to filter window
   // grids before they collapse to fractional pixels on a phone screen.
-  const office=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  const office=new LitMatte({vertexColors:true,side:T.DoubleSide});
   office.customProgramCacheKey=()=>'hill-windows';
   office.onBeforeCompile=sh=>{
     Object.assign(sh.uniforms,ctx.u);
@@ -437,7 +438,7 @@ function skyline(scene,ctx){
   city.finish(scene,'A hundred steeples · distant city',office,false);
   // Leave the glazing dark under the dome and the clock. A low amber wash
   // grazing the stone is more legible at a mile than white point sprites.
-  const accents=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  const accents=new LitMatte({vertexColors:true,side:T.DoubleSide});
   accents.customProgramCacheKey=()=>'hill-floodlights';
   const centre=f=>{const p=f(0,0,0);return `vec2(${p.x.toFixed(2)},${p.z.toFixed(2)})`};
   accents.onBeforeCompile=sh=>{
@@ -465,7 +466,7 @@ function skyline(scene,ctx){
       if(last)hill.face(i?0x777789:0x505a6a,last[0],last[1],cur[1],cur[0]);last=cur;
     }
   }
-  hill.finish(scene,'Distant ridges',new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),false);
+  hill.finish(scene,'Distant ridges',new LitMatte({vertexColors:true,side:T.DoubleSide}),false);
   const glints=new T.BufferGeometry();
   glints.setAttribute('position',new T.Float32BufferAttribute(lights,3));glints.setAttribute('kind',new T.Float32BufferAttribute(types,2));
   const bulbs=new T.Points(glints,new T.ShaderMaterial({uniforms:{...ctx.u},transparent:true,blending:T.AdditiveBlending,depthWrite:false,
@@ -589,8 +590,8 @@ function edgeOfTown(scene,ctx,ground,edge){
   row(222,-95,244,-32,9,3);row(253,-17,331,53,14,4);
   row(84,303,2,229,13,3);row(-5,234,-114,286,14,4);row(-63,191,-174,199,14,3);
   row(-197,212,-297,144,14,4);row(-307,-143,-253,-175,8,3);
-  walls.finish(scene,'Primrose Hill village · stucco and chimney pots',new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false);
-  const glass=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true});
+  walls.finish(scene,'Primrose Hill village · stucco and chimney pots',new LitMatte({side:T.DoubleSide,vertexColors:true}),false);
+  const glass=new LitMatte({side:T.DoubleSide,vertexColors:true});
   glass.customProgramCacheKey=()=>'hill-sashes';
   glass.onBeforeCompile=sh=>{
     Object.assign(sh.uniforms,ctx.u);
@@ -623,7 +624,7 @@ function edgeOfTown(scene,ctx,ground,edge){
   const g=new T.BufferGeometry();g.setIndex(idx);
   g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
   const normal=new Float32Array(p.length);for(let j=1;j<p.length;j+=3)normal[j]=1;g.setAttribute('normal',new T.BufferAttribute(normal,3));
-  const foliage=new T.MeshLambertMaterial({map:ctx.tex('treesSprays'),side:T.DoubleSide,vertexColors:true,alphaTest:.29});
+  const foliage=new LitMatte({map:ctx.tex('treesSprays'),side:T.DoubleSide,vertexColors:true,alphaTest:.29});
   foliage.customProgramCacheKey=()=>'hill-woodland';
   foliage.onBeforeCompile=sh=>{
     sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
@@ -683,7 +684,7 @@ function meadow(scene,ctx,ground,edge,clearings,lightAt,fine=false){
   g.setAttribute('normal',new T.Float32BufferAttribute(vertices.map((_,i)=>i%3===1?1:0),3));
   if(!fine)g.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));
   g.setAttribute('root',roots);g.setAttribute('stem',stem);g.setIndex(fine?[0,1,2]:[0,1,2,2,3,0]);g.instanceCount=count;
-  const m=new T.MeshLambertMaterial({map:fine?null:sprays(),side:T.DoubleSide,alphaTest:fine?0:.34});
+  const m=new LitMatte({map:fine?null:sprays(),side:T.DoubleSide,alphaTest:fine?0:.34});
   m.customProgramCacheKey=()=>fine?'hill-blades':'hill-bent';
   m.onBeforeCompile=sh=>{
     Object.assign(sh.uniforms,ctx.u);
@@ -752,7 +753,7 @@ function printed(scene,name,map,point,n=1,opts={}){
     const v=point(g.attributes.uv.getX(i),g.attributes.uv.getY(i));p.setXYZ(i,v.x,v.y,v.z);
   }
   g.computeVertexNormals();
-  return add(scene,name,g,new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.7,metalness:.14,...opts}));
+  return add(scene,name,g,new LitSurface({map,side:T.DoubleSide,roughness:.7,metalness:.14,...opts}));
 }
 function lettering(c,text,x,y,size,colour,face='Georgia, serif'){
   c.font=size+'px '+face;c.fillStyle=colour;c.textAlign='center';c.textBaseline='middle';c.fillText(text,x,y);
@@ -916,7 +917,7 @@ function seating(scene,b,ground,blocks){
   }
   for(const [u,v,angle] of [[3.67,4.13,.27],[-5.49,.54,-.38],[-6.84,-2.06,-.24],[.27,-4.85,0],[6.53,.77,.65]])bench(...xz(lip(u,0,v)),facing+angle,true);
   for(const [x,z,a] of [[-29,-24.4,3.15],[-51,-25.73,3.55],[-59,-13.2,2.29],[-73.8,22,1.7],[-76,62,2.6],[-96.43,47.78,2.33],[-108,35,2.49],[-114,26.49,2.44],[-64,-70,2.94],[-32,-50,2.62],[7,-38.75,3.14],[43,-26,3.78],[77,1,3.71],[85,101,1.02]])bench(x,z,a,x>-62&&z<0);
-  const wood=new T.MeshStandardMaterial({roughness:.72,side:T.DoubleSide,vertexColors:true});
+  const wood=new LitSurface({roughness:.72,side:T.DoubleSide,vertexColors:true});
   wood.customProgramCacheKey=()=>'hill-oak';
   wood.onBeforeCompile=sh=>{
     sh.vertexShader='varying vec3 plank;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nplank=position;');
@@ -942,7 +943,7 @@ function lamps(scene,ctx,b,g,ground,trees,blockers){
     b.box(f,green,0,2.885,0,.618,.036,.039);
     for(const side of [-1,1])b.post(f,brass,side*.301,0,[[2.867,.024],[2.915,.025]],6);
   }
-  const lampMaterial=new T.MeshLambertMaterial({vertexColors:true,emissive:0xffb953,side:T.DoubleSide});
+  const lampMaterial=new LitMatte({vertexColors:true,emissive:0xffb953,side:T.DoubleSide});
   lens.finish(scene,'Crown lanterns',lampMaterial,false);
   // Warm pools and diffuse crown shadows are interpolated across the same
   // terrain mesh as the grass and paths. Nothing floats on the inclines.
@@ -1044,7 +1045,7 @@ function picnics(scene,b,ground,clearings,blockers,paths){
     paths.push({points:[xz(f(-.79,0,1.24)),xz(f(.36,0,1.22))],count:k===3||k===4?2:1,still:true,spread:0,yaw:facing+angle*.4});
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(colours,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ids);g.computeVertexNormals();
-  add(scene,'Gingham on the banks',g,new T.MeshLambertMaterial({map:cloth,vertexColors:true,side:T.DoubleSide}));
+  add(scene,'Gingham on the banks',g,new LitMatte({map:cloth,vertexColors:true,side:T.DoubleSide}));
   const pin=lip(7.23,0,13.55),post=frame(pin.x,ground(pin.x,pin.z),pin.z);
   b.post(post,0x9e5932,0,0,[[-.12,.027],[.37,.027],[.376,.064],[.431,.064,0xf0dda6],[.458,.067],[.49,.026]],9);
   return post(0,.42,0);
@@ -1064,7 +1065,7 @@ function flights(scene,ctx,anchor){
     sail.rod(0x633b27,wing,o,.015,.012);sail.rod(0x623428,wing,tip,.009,.009);sail.rod(0x623428,tail,wing,.009,.009);
   }
   sail.rod(0x633b27,tip,o,.013);sail.rod(0x633b27,o,tail,.016);
-  const kite=sail.finish(scene,'Kite · silk and bamboo',new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:0x762506,emissiveIntensity:.31}),false);
+  const kite=sail.finish(scene,'Kite · silk and bamboo',new LitMatte({vertexColors:true,side:T.DoubleSide,emissive:0x762506,emissiveIntensity:.31}),false);
   const n=42,g=new T.BufferGeometry(),p=new T.BufferAttribute(new Float32Array((n+1)*6),3).setUsage(T.DynamicDrawUsage),idx=[],tints=[];
   for(let i=0;i<=n;i++){
     const c=ink(i%10<2?0xffb53d:i%10<4?0xfff0c9:0xdd2b20);
